@@ -11,7 +11,7 @@ const number = z.number().finite().nonnegative().max(1e12);
 const count = number.int().max(1e9);
 const version = z.string().regex(/^[0-9][0-9A-Za-z.+-]{0,39}$/);
 export const exceptions = 'PermissionError FileNotFoundError UnicodeDecodeError MemoryError BrokenProcessPool ValueError OSError BadZipFile RuntimeError OtherError ArrowInvalid CalamineError FileDataError PackageNotFoundError'.split(' ');
-const parserNames = ['PyMuPDF', 'python-docx', 'python-calamine', 'pyarrow', 'python-pptx', 'regex', 'XlsxWriter'];
+const parserNames = ['pypdfium2', 'PyMuPDF', 'python-docx', 'python-calamine', 'pyarrow', 'python-pptx', 'regex', 'XlsxWriter'];
 const metrics = z.strictObject({
   durationMs: number, engineMs: number.optional(), discoveryMs: number.optional(), processingMs: number.optional(), prefilterMs: number.optional(),
   firstResultMs: number.nullable().optional(), cancelResponseMs: number.nullable().optional(),
