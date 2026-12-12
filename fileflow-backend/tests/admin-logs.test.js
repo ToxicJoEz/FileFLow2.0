@@ -1,6 +1,7 @@
 import test from 'node:test';
 import mongoose from 'mongoose';
 import AccountSearchStats from '../src/models/AccountSearchStats.js';
+import AccountEditStats from '../src/models/AccountEditStats.js';
 import SearchStatsReceipt from '../src/models/SearchStatsReceipt.js';
 import {incrementsFor} from '../src/services/searchStatistics.js';
 import assert from 'node:assert/strict';
@@ -82,6 +83,7 @@ test('HTTP access control, safe ingestion, retired endpoints and admin reads',as
     return {};
   });
   t.mock.method(AccountSearchStats,'findById',id=>({lean:async()=>({_id:id,totals:{searches:1}})}));
+  t.mock.method(AccountEditStats,'findById',()=>({lean:async()=>null}));
   t.mock.method(User,'find',filter=>{
     accountQueries.push(filter);
     return {select(fields){assert.equal(fields,'_id name handle role');return this;},sort(){return this;},

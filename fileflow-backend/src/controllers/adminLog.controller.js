@@ -3,11 +3,13 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import User from '../models/User.js';
 import AccountSearchStats from '../models/AccountSearchStats.js';
+import AccountEditStats from '../models/AccountEditStats.js';
+import { editIncrementsFor, isEditEvent } from '../services/editStatistics.js';
 import SearchStatsReceipt from '../models/SearchStatsReceipt.js';
 import { incrementsFor } from '../services/searchStatistics.js';
 import AdminLog from '../models/AdminLog.js';
 import { catchAsync } from '../utils/catchAsync.js';
-import { batchSchema, filterSchema } from '../validations/adminLog.validation.js';
+import { areas, batchSchema, filterSchema } from '../validations/adminLog.validation.js';
 
 export const ingestLogs = catchAsync(async(req,res)=>{
   const {events}=batchSchema.parse(req.body);
@@ -27,18 +29,26 @@ export const ingestLogs = catchAsync(async(req,res)=>{
   // Network/database work stays in the desktop's background uploader.
   await mongoose.connection.transaction(async session => {
     await AdminLog.bulkWrite(writes, {ordered: true, session});
-    const searches = distinct.filter(event => event.kind === 'search');
-    if (!searches.length) return;
-    const result = await SearchStatsReceipt.bulkWrite(searches.map(event => ({updateOne: {
+    // Search totals and PDF editing totals are kept in separate documents.
+    const counted = distinct.filter(event => event.kind === 'search' || isEditEvent(event));
+    if (!counted.length) return;
+    const result = await SearchStatsReceipt.bulkWrite(counted.map(event => ({updateOne: {
       filter: {_id: `${req.user._id}:${event.eventId}`},
       update: {$setOnInsert: {_id: `${req.user._id}:${event.eventId}`}}, upsert: true,
     }})), {ordered: true, session});
-    const added = Object.keys(result.upsertedIds || {}).map(index => searches[Number(index)]);
-    if (!added.length) return;
-    await AccountSearchStats.updateOne({_id: req.user._id}, {
-      $inc: incrementsFor(added),
+    const added = Object.keys(result.upsertedIds || {}).map(index => counted[Number(index)]);
+    const latest = list => new Date(Math.max(...list.map(event => Date.parse(event.startedAt))));
+    const searches = added.filter(event => event.kind === 'search');
+    const edits = added.filter(isEditEvent);
+    if (searches.length) await AccountSearchStats.updateOne({_id: req.user._id}, {
+      $inc: incrementsFor(searches),
       $min: {trackingSince: receivedAt},
-      $max: {lastReceivedAt: receivedAt, lastSearchAt: new Date(Math.max(...added.map(event => Date.parse(event.startedAt))))},
+      $max: {lastReceivedAt: receivedAt, lastSearchAt: latest(searches)},
+    }, {upsert: true, session});
+    if (edits.length) await AccountEditStats.updateOne({_id: req.user._id}, {
+      $inc: editIncrementsFor(edits),
+      $min: {trackingSince: receivedAt},
+      $max: {lastReceivedAt: receivedAt, lastEditAt: latest(edits)},
     }, {upsert: true, session});
   }, {writeConcern: {w: 'majority', j: true, wtimeout: 10000}});
   res.status(200).json({success:true,accepted:[...new Set(events.map(event=>event.eventId))]});
@@ -53,16 +63,22 @@ const fields={
   format:'formats.format',code:'issues.code',stage:'issues.stage',exception:'issues.exception',
   version:'environment.appVersion',engineVersion:'environment.engineVersion',pythonVersion:'environment.pythonVersion',
   os:'environment.os',osRelease:'environment.osRelease',
+  bulkRun:'config.bulkRun',editType:'config.editTypes',ruleType:'config.ruleTypes',stepType:'config.stepTypes',
+  overlap:'config.overlap',usedPattern:'config.usedPattern',
 };
 const ranges={DurationMs:'metrics.durationMs',Files:'metrics.filesProcessed',Keywords:'config.keywordCount'};
 const sortOrders={newest:{receivedAt:-1,_id:-1},oldest:{receivedAt:1,_id:1},slowest:{'metrics.durationMs':-1,_id:-1},
   fastest:{'metrics.durationMs':1,_id:1},most_files:{'metrics.filesProcessed':-1,_id:-1},
-  most_failures:{'metrics.filesFailed':-1,_id:-1},most_results:{'metrics.passages':-1,_id:-1}};
+  most_failures:{'metrics.filesFailed':-1,_id:-1},most_results:{'metrics.passages':-1,_id:-1},
+  most_changes:{'metrics.itemsChanged':-1,'metrics.matches':-1,_id:-1}};
+const changed=[{'metrics.filesChanged':{$gt:0}},{'metrics.itemsChanged':{$gt:0}},{'metrics.itemsAdded':{$gt:0}}];
 
 // Every value is validated against a closed schema first, so no input becomes an operator.
 export function buildFilter(query){
   const input=filterSchema.parse(query);
   const and=[{expiresAt:{$gt:new Date()}}];
+  // Search records and PDF editing records are separate views of the page.
+  if(input.area)and.push({kind:{$in:areas[input.area]}});
   for(const [key,path] of Object.entries(fields)){
     if(input[key]===undefined)continue;
     // A flag older clients never sent counts as "off".
@@ -74,6 +90,7 @@ export function buildFilter(query){
   }
   if(input.hasErrors!==undefined)and.push(input.hasErrors?{'issues.0':{$exists:true}}:{'issues.0':{$exists:false}});
   if(input.hasMatches!==undefined)and.push(input.hasMatches?{'metrics.filesMatched':{$gt:0}}:{'metrics.filesMatched':{$not:{$gt:0}}});
+  if(input.hasChanges!==undefined)and.push(input.hasChanges?{$or:changed}:{$nor:changed});
   if(input.usedCache!==undefined)and.push(input.usedCache?{'metrics.cacheHits':{$gt:0}}:{'metrics.cacheHits':{$not:{$gt:0}}});
   if(input.from||input.to){
     const received={};
@@ -99,13 +116,34 @@ export function summarize(records){
   const counts={},kinds={},durations=[],issues=new Map(),versions=new Map(),formats=new Map(),modes=new Map(),days=new Map(),runtimes=new Map();
   const semantic={searches:0,cacheHits:0,cacheMisses:0,passagesPrepared:0,passagesScored:0,fallbacks:0,warmStarts:0,modelLoad:[],prepare:[],firstResult:[]};
   let searches=0,files=0,failedFiles=0,matchedFiles=0,passages=0,cacheHits=0,cacheMisses=0;
+  const pdf={edits:0,single:0,runs:0,checks:0,files:0,filesChanged:0,filesWritten:0,filesFailed:0,pages:0,pagesChanged:0,matches:0,
+    itemsAdded:0,itemsChanged:0,overlaps:0,itemsFitted:0,itemsSkipped:0,editTypes:{},ruleTypes:{},stepTypes:{}};
+  const saveTimes=[],runTimes=[],fileTimes=[];
   for(const event of records){
     counts[event.status]=(counts[event.status]||0)+1;
     kinds[event.kind]=(kinds[event.kind]||0)+1;
     const day=new Date(event.receivedAt||event.startedAt).toISOString().slice(0,10);
-    const daily=days.get(day)||{day,events:0,failures:0,searches:0};
+    const daily=days.get(day)||{day,events:0,failures:0,searches:0,edits:0};
     daily.events++;if(['failed','partial_failure','interrupted'].includes(event.status))daily.failures++;
-    if(event.kind==='search')daily.searches++;days.set(day,daily);
+    if(event.kind==='search')daily.searches++;
+    if(isEditEvent(event)){
+      daily.edits++;pdf.edits++;
+      const check=event.kind==='pdf_bulk'&&event.config.bulkRun==='scan';
+      pdf[event.kind==='pdf_edit'?'single':check?'checks':'runs']++;
+      const m=event.metrics;
+      pdf.files+=m.filesProcessed||0;pdf.filesFailed+=m.filesFailed||0;pdf.matches+=m.matches||0;
+      if(!check){
+        for(const key of ['filesChanged','filesWritten','pagesChanged','itemsAdded','itemsChanged','overlaps','itemsFitted','itemsSkipped'])pdf[key]+=m[key]||0;
+        pdf.pages+=m.pagesIn||0;
+      }
+      for(const [field,list] of [['editTypes',event.config.editTypes],['ruleTypes',event.config.ruleTypes],['stepTypes',event.config.stepTypes]])
+        for(const type of list||[])pdf[field][type]=(pdf[field][type]||0)+1;
+      if(event.status!=='interrupted'){
+        if(event.kind==='pdf_edit')saveTimes.push(m.durationMs);
+        else{runTimes.push(m.durationMs);if(m.filesProcessed)fileTimes.push(m.durationMs/m.filesProcessed);}
+      }
+    }
+    days.set(day,daily);
     if(event.kind==='search'){
       matchedFiles+=event.metrics.filesMatched||0;passages+=event.metrics.passages||0;
       cacheHits+=event.metrics.cacheHits||0;cacheMisses+=event.metrics.cacheMisses||0;
@@ -156,11 +194,13 @@ export function summarize(records){
   const percentile=p=>durations.length?durations[Math.max(0,Math.ceil(p*durations.length)-1)]:null;
   const median=values=>{const sorted=[...values].sort((a,b)=>a-b);return sorted.length?sorted[Math.ceil(sorted.length*.5)-1]:null;};
   const {modelLoad,prepare,firstResult,...semanticTotals}=semantic;
+  const p95=values=>{const sorted=[...values].sort((a,b)=>a-b);return sorted.length?sorted[Math.ceil(sorted.length*.95)-1]:null;};
   return {sampleSize:records.length,searches,files,failedFiles,matchedFiles,passages,cacheHits,cacheMisses,counts,kinds,
     medianMs:percentile(.5),p95Ms:percentile(.95),
     timeline:[...days.values()].sort((a,b)=>a.day.localeCompare(b.day)),
     semantic:{...semanticTotals,medianModelLoadMs:median(modelLoad),medianPrepareMs:median(prepare),medianFirstResultMs:median(firstResult),
       runtimes:[...runtimes.values()].map(timing).sort((a,b)=>b.searches-a.searches)},
+    pdf:{...pdf,medianSaveMs:median(saveTimes),p95SaveMs:p95(saveTimes),medianRunMs:median(runTimes),p95RunMs:p95(runTimes),medianPerFileMs:median(fileTimes)},
     topErrors:[...issues.values()].sort((a,b)=>b.count-a.count).slice(0,20).map(({actors,...entry})=>({...entry,affectedUsers:actors.size})),
     versions:[...versions.values()].map(timing).sort((a,b)=>b.events-a.events),modes:[...modes.values()].map(timing),formats:[...formats.values()].sort((a,b)=>b.processed-a.processed)};
 }
@@ -192,6 +232,6 @@ export const findLogAccounts = catchAsync(async (req, res) => {
 
 export const accountStatistics = catchAsync(async (req, res) => {
   const {actor} = filterSchema.parse({actor: req.params.actor});
-  const data = await AccountSearchStats.findById(actor).lean();
-  res.json({success: true, data: data || null});
+  const [data, editing] = await Promise.all([AccountSearchStats.findById(actor).lean(), AccountEditStats.findById(actor).lean()]);
+  res.json({success: true, data: data || editing ? {...(data || {}), editing: editing || null} : null});
 });

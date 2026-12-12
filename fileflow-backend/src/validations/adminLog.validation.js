@@ -1,12 +1,17 @@
 import { z } from 'zod';
 
 export const formats = 'pdf txt docx doc rtf xlsx xls xlsm xlsb ods csv pptx epub eml msg zip json xml html htm md css py js jsx ts tsx java c cpp cs go rs php rb sh other'.split(' ');
-export const codes = 'PERMISSION_DENIED FILE_MISSING DOCUMENT_ENCRYPTED DOCUMENT_CORRUPT UNSUPPORTED_FORMAT ENCODING_ERROR MEMORY_EXHAUSTED WORKER_CRASH PARSER_FAILURE SEARCH_FAILURE PREVIEW_FAILURE EXPORT_FAILURE INTERRUPTED SEMANTIC_NOT_INSTALLED SEMANTIC_TIMEOUT SEMANTIC_WORKER_FAILED INVALID_INPUT'.split(' ');
-export const kinds = ['search', 'preview', 'export'];
+export const codes = 'PERMISSION_DENIED FILE_MISSING DOCUMENT_ENCRYPTED DOCUMENT_CORRUPT UNSUPPORTED_FORMAT ENCODING_ERROR MEMORY_EXHAUSTED WORKER_CRASH PARSER_FAILURE SEARCH_FAILURE PREVIEW_FAILURE EXPORT_FAILURE INTERRUPTED SEMANTIC_NOT_INSTALLED SEMANTIC_TIMEOUT SEMANTIC_WORKER_FAILED INVALID_INPUT EDIT_FAILURE SAVE_FAILURE FONT_MISSING'.split(' ');
+export const kinds = ['search', 'preview', 'export', 'pdf_edit', 'pdf_bulk'];
+// Search (search, preview, export) and PDF editing (pdf_edit = one PDF Editor save, pdf_bulk = a Bulk Edit run or check).
+export const areas = {search: ['search', 'preview', 'export'], pdf: ['pdf_edit', 'pdf_bulk']};
+export const editTypes = 'addText addImage addShape whiteout highlight underline strike editText moveItem resizeItem restyleItem deleteItem rotatePages deletePages addPages reorderPages'.split(' ');
+export const ruleTypes = 'find replace format move delete'.split(' ');
+export const stepTypes = 'text pageNumbers watermark stamp rotate deletePages metadata'.split(' ');
 export const modes = ['standard', 'fuzzy', 'semantic'];
 export const semanticBackends = ['onnx', 'onnx-int8', 'torch', 'other'];
 export const outcomes = ['success', 'partial_failure', 'failed', 'cancelled', 'interrupted'];
-export const stages = 'discovery metadata prefilter extraction matching worker search preview export'.split(' ');
+export const stages = 'discovery metadata prefilter extraction matching worker search preview export edit save'.split(' ');
 const number = z.number().finite().nonnegative().max(1e12);
 const count = number.int().max(1e9);
 const version = z.string().regex(/^[0-9][0-9A-Za-z.+-]{0,39}$/);
@@ -22,9 +27,13 @@ const metrics = z.strictObject({
   // Semantic search: model start/query time, time spent preparing uncached files and ranking.
   modelLoadMs: number.optional(), prepareMs: number.optional(), scoringMs: number.optional(),
   passagesPrepared: count.optional(), passagesScored: count.optional(),
+  // PDF editing: pages, things found and changed, copies written. Numbers only.
+  pagesIn: count.optional(), pagesOut: count.optional(), pagesChanged: count.optional(), matches: count.optional(),
+  itemsAdded: count.optional(), itemsChanged: count.optional(), overlaps: count.optional(), itemsFitted: count.optional(),
+  itemsSkipped: count.optional(), filesChanged: count.optional(), filesWritten: count.optional(),
 });
 export const eventSchema = z.strictObject({
-  eventId: z.uuid(), schemaVersion: z.literal(1), kind: z.enum(['search', 'preview', 'export']), searchId: z.uuid().optional(),
+  eventId: z.uuid(), schemaVersion: z.literal(1), kind: z.enum(kinds), searchId: z.uuid().optional(),
   status: z.enum(outcomes), startedAt: z.iso.datetime({ offset: true }), finishedAt: z.iso.datetime({ offset: true }),
   environment: z.strictObject({
     appVersion: version, engineVersion: version, pythonVersion: version, os: z.enum(['windows', 'other']),
@@ -38,6 +47,10 @@ export const eventSchema = z.strictObject({
     sizeFilter: z.enum(['any','small','medium','large','huge']).optional(), formats: z.array(z.enum(formats)).max(64).optional(),
     resultLimit: z.number().int().min(1).max(100).optional(), semanticBackend: z.enum(semanticBackends).optional(),
     semanticDevice: z.enum(['cpu','gpu']).optional(), semanticFallback: z.boolean().optional(),
+    editTypes: z.array(z.enum(editTypes)).max(32).optional(), bulkRun: z.enum(['run','scan']).optional(),
+    ruleTypes: z.array(z.enum(ruleTypes)).max(16).optional(), stepTypes: z.array(z.enum(stepTypes)).max(16).optional(),
+    ruleCount: count.max(1000).optional(), stepCount: count.max(1000).optional(), overlap: z.enum(['skip','fit','keep']).optional(),
+    usedPattern: z.boolean().optional(), keepFolders: z.boolean().optional(), skipUnchanged: z.boolean().optional(),
   }), metrics,
   formats: z.array(z.strictObject({format:z.enum(formats), processed:count, failed:count, matched:count, passages:count, processingMs:number.optional()})).max(64),
   errors: z.array(z.strictObject({
@@ -53,9 +66,9 @@ export const batchSchema = z.strictObject({events:z.array(eventSchema).min(1).ma
 // Query strings never become arbitrary MongoDB objects/regular expressions.
 const flag = z.enum(['true', 'false']).transform(value => value === 'true');
 const amount = z.coerce.number().finite().nonnegative().max(1e12);
-export const sorts = ['newest', 'oldest', 'slowest', 'fastest', 'most_files', 'most_failures', 'most_results'];
+export const sorts = ['newest', 'oldest', 'slowest', 'fastest', 'most_files', 'most_failures', 'most_results', 'most_changes'];
 export const filterSchema = z.strictObject({
-  kind:z.enum(kinds).optional(), status:z.enum(outcomes).optional(),
+  area:z.enum(['search','pdf']).optional(), kind:z.enum(kinds).optional(), status:z.enum(outcomes).optional(),
   mode:z.enum(modes).optional(), scope:z.enum(['name','content']).optional(),
   format:z.enum(formats).optional(), code:z.enum(codes).optional(),
   stage:z.enum(stages).optional(), exception:z.enum(exceptions).optional(),
@@ -67,6 +80,8 @@ export const filterSchema = z.strictObject({
   fuzzyTolerance:z.coerce.number().int().min(1).max(3).optional(),
   dateFilter:z.enum(['any','24h','week','month','year']).optional(), sizeFilter:z.enum(['any','small','medium','large','huge']).optional(),
   semanticBackend:z.enum(semanticBackends).optional(), semanticDevice:z.enum(['cpu','gpu']).optional(), semanticFallback:flag.optional(),
+  bulkRun:z.enum(['run','scan']).optional(), editType:z.enum(editTypes).optional(), ruleType:z.enum(ruleTypes).optional(),
+  stepType:z.enum(stepTypes).optional(), overlap:z.enum(['skip','fit','keep']).optional(), usedPattern:flag.optional(), hasChanges:flag.optional(),
   warmStart:flag.optional(), hasErrors:flag.optional(), hasMatches:flag.optional(), usedCache:flag.optional(),
   minDurationMs:amount.optional(), maxDurationMs:amount.optional(), minFiles:amount.optional(), maxFiles:amount.optional(),
   minKeywords:amount.optional(), maxKeywords:amount.optional(),

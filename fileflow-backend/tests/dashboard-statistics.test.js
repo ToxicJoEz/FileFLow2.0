@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import app from '../src/app.js';
 import User from '../src/models/User.js';
 import AccountSearchStats from '../src/models/AccountSearchStats.js';
+import AccountEditStats from '../src/models/AccountEditStats.js';
 
 test('dashboard statistics require authentication and always use the session account',async t=>{
   process.env.JWT_SECRET='dashboard-test-only-secret';
@@ -14,6 +15,7 @@ test('dashboard statistics require authentication and always use the session acc
     lookedUp.push(String(id));
     return {select(fields){assert.ok(fields.includes('-_id'));return this;},lean:async()=>empty?null:{totals:{searches:id===ids[0]?7:2}}};
   });
+  t.mock.method(AccountEditStats,'findById',()=>({select(){return this;},lean:async()=>null}));
   const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
   const base=`http://127.0.0.1:${server.address().port}/api/users/me/statistics`;
   const get=(actor,url=base)=>fetch(url,{headers:actor?{Authorization:'Bearer '+jwt.sign({id:actor},process.env.JWT_SECRET)}:{}});

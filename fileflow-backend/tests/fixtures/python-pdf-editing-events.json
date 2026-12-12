@@ -1,0 +1,126 @@
+{
+  "events": [
+    {
+      "eventId": "2cf434ad-ee57-4f4a-b29e-b4f61223f965",
+      "schemaVersion": 1,
+      "kind": "pdf_bulk",
+      "startedAt": "2026-12-12T16:16:49.810629+00:00",
+      "status": "success",
+      "environment": {
+        "appVersion": "0.0.0",
+        "engineVersion": "1.0.0",
+        "pythonVersion": "3.13.18",
+        "os": "other",
+        "osRelease": "unknown",
+        "parsers": {
+          "pypdfium2": "5.15.2",
+          "python-docx": "1.2.0",
+          "python-calamine": "0.10.0",
+          "pyarrow": "26.0.1",
+          "python-pptx": "1.0.2",
+          "regex": "2026.12.10",
+          "XlsxWriter": "3.3.5"
+        }
+      },
+      "config": {
+        "bulkRun": "run",
+        "ruleTypes": [
+          "replace"
+        ],
+        "stepTypes": [
+          "pageNumbers"
+        ],
+        "ruleCount": 1,
+        "stepCount": 1,
+        "overlap": "skip",
+        "usedPattern": false,
+        "keepFolders": true,
+        "skipUnchanged": false
+      },
+      "metrics": {
+        "filesDiscovered": 2,
+        "filesProcessed": 2,
+        "filesFailed": 0,
+        "filesPending": 0,
+        "filesMatched": 2,
+        "filesChanged": 2,
+        "filesSkipped": 0,
+        "filesWritten": 2,
+        "pagesIn": 4,
+        "pagesChanged": 4,
+        "matches": 8,
+        "itemsChanged": 8,
+        "overlaps": 0,
+        "itemsFitted": 0,
+        "itemsSkipped": 0,
+        "processingMs": 93,
+        "durationMs": 502.405
+      },
+      "formats": [
+        {
+          "format": "pdf",
+          "processed": 2,
+          "failed": 0,
+          "matched": 2,
+          "passages": 0,
+          "processingMs": 93
+        }
+      ],
+      "errors": [],
+      "finishedAt": "2026-12-12T16:16:50.311854+00:00"
+    },
+    {
+      "eventId": "f1b18039-d2a6-4015-a8f4-64faeb06c09c",
+      "schemaVersion": 1,
+      "kind": "pdf_edit",
+      "startedAt": "2026-12-12T16:16:50.324108+00:00",
+      "status": "success",
+      "environment": {
+        "appVersion": "0.0.0",
+        "engineVersion": "1.0.0",
+        "pythonVersion": "3.13.18",
+        "os": "other",
+        "osRelease": "unknown",
+        "parsers": {
+          "pypdfium2": "5.15.2",
+          "python-docx": "1.2.0",
+          "python-calamine": "0.10.0",
+          "pyarrow": "26.0.1",
+          "python-pptx": "1.0.2",
+          "regex": "2026.12.10",
+          "XlsxWriter": "3.3.5"
+        }
+      },
+      "config": {
+        "editTypes": [
+          "highlight",
+          "rotatePages"
+        ]
+      },
+      "metrics": {
+        "filesProcessed": 1,
+        "filesFailed": 0,
+        "filesWritten": 1,
+        "filesChanged": 1,
+        "pagesIn": 1,
+        "pagesOut": 1,
+        "pagesChanged": 1,
+        "itemsAdded": 1,
+        "itemsChanged": 0,
+        "durationMs": 1.568
+      },
+      "formats": [
+        {
+          "format": "pdf",
+          "processed": 1,
+          "failed": 0,
+          "matched": 1,
+          "passages": 0,
+          "processingMs": 1.568
+        }
+      ],
+      "errors": [],
+      "finishedAt": "2026-12-12T16:16:50.325551+00:00"
+    }
+  ]
+}
