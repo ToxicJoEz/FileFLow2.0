@@ -90,11 +90,11 @@ export default function BlogEditorModal({ post, onClose, onSuccess }) {
   };
 
   return createPortal(
-    <div className={`fixed inset-0 z-[100] modal-overlay ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}>
-      <div className={`modal-content relative ${isClosing ? 'anim-slide-down' : 'anim-slide-up'}`}>
-        <div className="flex justify-between items-center modal-header">
+    <div className={`modal-overlay ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}>
+      <div className={`modal-content modal-content--lg ${isClosing ? 'anim-slide-down' : 'anim-slide-up'}`}>
+        <div className="modal-header">
           <h3 className="modal-title">{post ? 'Edit Post' : 'New Blog Post'}</h3>
-          <button type="button" className="modal-close" onClick={handleClose}><X size={20} /></button>
+          <button type="button" className="modal-close" onClick={handleClose} aria-label="Close"><X size={18} /></button>
         </div>
         <form onSubmit={handleSubmit} className="flex flex-col modal-form">
           <div className="flex flex-col form-group">
@@ -163,20 +163,20 @@ export default function BlogEditorModal({ post, onClose, onSuccess }) {
           </div>
 
           {formError && (
-            <div style={{ padding: '10px 14px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', color: 'var(--red)', fontSize: '13px' }}>
+            <div style={{ padding: '10px 14px', background: 'rgba(248, 113, 113, .1)', border: '1px solid rgba(248, 113, 113, 0.3)', borderRadius: '6px', color: 'var(--red)', fontSize: '13px' }}>
               {formError}
             </div>
           )}
           {formSuccess && (
-            <div style={{ padding: '10px 14px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '6px', color: 'var(--green)', fontSize: '13px' }}>
+            <div style={{ padding: '10px 14px', background: 'rgba(52, 211, 153, 0.1)', border: '1px solid rgba(52, 211, 153, 0.3)', borderRadius: '6px', color: 'var(--green)', fontSize: '13px' }}>
               {formSuccess}
             </div>
           )}
 
-          <div className="flex justify-end gap-2 modal-actions">
+          <div className="modal-actions">
             <button type="button" className="btn-outline" onClick={handleClose}>Cancel</button>
             <button type="submit" className="btn-primary btn-loader" disabled={isSubmitting}>
-              {isSubmitting ? <Loader size="sm" inline /> : <><Save size={16} /> Save Post</>}
+              {isSubmitting ? <><Loader size="sm" inline /> Save Post</> : <><Save size={16} /> Save Post</>}
             </button>
           </div>
         </form>

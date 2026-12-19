@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Search, Home, Info, CreditCard, Newspaper, MessagesSquare, History, Mail } from 'lucide-react';
 
 export default function NotFound() {
   const [query, setQuery] = useState('');
@@ -14,17 +14,17 @@ export default function NotFound() {
 
   return (
     <div className="error-wrap">
-      <div className="error-orb" style={{ width: '500px', height: '500px', top: '-100px', left: '50%', transform: 'translateX(-50%)', background: 'rgba(124,58,237,0.12)' }}></div>
-      <div className="error-orb" style={{ width: '280px', height: '280px', bottom: 0, right: '5%', background: 'rgba(245,166,35,0.06)' }}></div>
+      <div className="error-orb" style={{ width: '500px', height: '500px', top: '-100px', left: '50%', transform: 'translateX(-50%)', background: 'rgba(135, 53, 168,0.12)' }}></div>
+      <div className="error-orb" style={{ width: '280px', height: '280px', bottom: 0, right: '5%', background: 'rgba(247, 197, 30,0.06)' }}></div>
 
       <div className="float-file" style={{ top: '18%', left: '5%', animation: 'float 6s ease-in-out infinite' }}>
-        <div className="ff-dot" style={{ background: '#ef4444' }}></div>contract.pdf
+        <div className="ff-dot" style={{ background: 'var(--red)' }}></div>contract.pdf
       </div>
       <div className="float-file" style={{ top: '26%', right: '6%', animation: 'float 8s ease-in-out infinite 1s' }}>
         <div className="ff-dot" style={{ background: 'var(--purple-2)' }}></div>report.docx
       </div>
       <div className="float-file" style={{ bottom: '22%', left: '7%', animation: 'float 7s ease-in-out infinite 0.5s' }}>
-        <div className="ff-dot" style={{ background: '#10b981' }}></div>data.xlsx
+        <div className="ff-dot" style={{ background: 'var(--green)' }}></div>data.xlsx
       </div>
       <div className="float-file" style={{ bottom: '28%', right: '7%', animation: 'float 9s ease-in-out infinite 2s' }}>
         <div className="ff-dot" style={{ background: 'var(--gold)' }}></div>notes.txt
@@ -40,7 +40,7 @@ export default function NotFound() {
 
         <div className="error-search">
           <Search size={16} color="var(--gold)" style={{ flexShrink: 0 }} />
-          <input 
+          <input aria-label="Search the site" 
             type="text" 
             placeholder="Search the site..." 
             value={query}
@@ -51,13 +51,13 @@ export default function NotFound() {
         </div>
 
         <div className="error-links">
-          <Link to="/" className="error-link">🏠 Home</Link>
-          <Link to="/about" className="error-link">👋 About</Link>
-          <Link to="/pricing" className="error-link">💰 Pricing</Link>
-          <Link to="/blog" className="error-link">📖 Blog</Link>
-          <Link to="/community" className="error-link">💬 Community</Link>
-          <Link to="/changelog" className="error-link">📋 Changelog</Link>
-          <Link to="/contact" className="error-link">📧 Contact</Link>
+          <Link to="/" className="error-link"><Home size={15} aria-hidden="true" />Home</Link>
+          <Link to="/about" className="error-link"><Info size={15} aria-hidden="true" />About</Link>
+          <Link to="/pricing" className="error-link"><CreditCard size={15} aria-hidden="true" />Pricing</Link>
+          <Link to="/blog" className="error-link"><Newspaper size={15} aria-hidden="true" />Blog</Link>
+          <Link to="/community" className="error-link"><MessagesSquare size={15} aria-hidden="true" />Community</Link>
+          <Link to="/changelog" className="error-link"><History size={15} aria-hidden="true" />Changelog</Link>
+          <Link to="/contact" className="error-link"><Mail size={15} aria-hidden="true" />Contact</Link>
         </div>
       </div>
     </div>

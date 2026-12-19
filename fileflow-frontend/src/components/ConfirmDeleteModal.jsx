@@ -23,9 +23,9 @@ export default function ConfirmDeleteModal({ onConfirm, onCancel, title = "Delet
   };
 
   return createPortal(
-    <div className={`fixed inset-0 z-[200] modal-overlay flex items-start justify-center ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}>
-      <div className={`modal-content delete-modal relative flex flex-col items-center ${isClosing ? 'anim-slide-down' : 'anim-slide-up'}`}>
-        <button type="button" className="modal-close absolute top-6 right-6" onClick={handleClose}><X size={20} /></button>
+    <div className={`modal-overlay ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}>
+      <div className={`modal-content modal-content--sm delete-modal flex flex-col items-center ${isClosing ? 'anim-slide-down' : 'anim-slide-up'}`}>
+        <button type="button" className="modal-close" onClick={handleClose} aria-label="Close"><X size={18} /></button>
         
         <div className="delete-icon flex items-center justify-center">
           <AlertTriangle size={24} />

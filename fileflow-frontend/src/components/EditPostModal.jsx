@@ -67,11 +67,11 @@ export default function EditPostModal({ isOpen, onClose, post, isReply, onSucces
   };
 
   return createPortal(
-    <div className={`modal-overlay fixed inset-0 z-[9999] flex items-center justify-center p-4 md:p-6 ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`} onClick={handleClose}>
-      <div className={`modal-content relative ${isClosing ? 'anim-slide-down' : 'anim-slide-up'}`} onClick={e => e.stopPropagation()} style={{ maxWidth: '820px', width: '100%', padding: '2.5rem', marginTop: 0, marginBottom: 0, maxHeight: '90vh' }}>
-        <button className="modal-close absolute top-6 right-6" onClick={handleClose}><X size={20} /></button>
+    <div className={`modal-overlay ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`} onClick={handleClose}>
+      <div className={`modal-content modal-content--lg ${isClosing ? 'anim-slide-down' : 'anim-slide-up'}`} onClick={e => e.stopPropagation()}>
+        <button type="button" className="modal-close" onClick={handleClose} aria-label="Close"><X size={18} /></button>
         <div className="modal-header">
-          <h3 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '6px' }}>Edit {isReply ? 'Reply' : 'Thread'}</h3>
+          <h3 className="modal-title">Edit {isReply ? 'Reply' : 'Thread'}</h3>
         </div>
         
         <form onSubmit={handleSubmit} className="modal-form flex flex-col gap-5">
@@ -100,12 +100,12 @@ export default function EditPostModal({ isOpen, onClose, post, isReply, onSucces
           </div>
 
           {formError && (
-            <div style={{ padding: '10px 14px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', color: 'var(--red)', fontSize: '13px' }}>
+            <div style={{ padding: '10px 14px', background: 'rgba(248, 113, 113, .1)', border: '1px solid rgba(248, 113, 113, 0.3)', borderRadius: '6px', color: 'var(--red)', fontSize: '13px' }}>
               {formError}
             </div>
           )}
           {formSuccess && (
-            <div style={{ padding: '10px 14px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '6px', color: 'var(--green)', fontSize: '13px' }}>
+            <div style={{ padding: '10px 14px', background: 'rgba(52, 211, 153, 0.1)', border: '1px solid rgba(52, 211, 153, 0.3)', borderRadius: '6px', color: 'var(--green)', fontSize: '13px' }}>
               {formSuccess}
             </div>
           )}
@@ -113,7 +113,7 @@ export default function EditPostModal({ isOpen, onClose, post, isReply, onSucces
           <div className="flex justify-end gap-3">
             <button type="button" className="btn-ghost" onClick={handleClose}>Cancel</button>
             <button type="submit" className="btn-primary" disabled={loading}>
-              {loading ? <Loader size="sm" /> : 'Save changes'}
+              {loading ? <><Loader size="sm" inline />Save changes</> : 'Save changes'}
             </button>
           </div>
         </form>

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { login, register, logout, googleLogin } from '../services/auth.service';
 import { getMe, updateMe, updateEmail as updateEmailApi, updatePassword as updatePasswordApi, uploadAvatar as uploadAvatarApi, deleteAvatar as deleteAvatarApi, deleteAccount as deleteAccountApi } from '../services/user.service';
 import { toast } from 'react-toastify';
+import { useMyStats } from './useMyStats';
 
 export const useAuthStore = create((set, get) => ({
   user: null,
@@ -138,6 +139,7 @@ export const useAuthStore = create((set, get) => ({
   },
 
   logoutUser: async () => {
+    useMyStats.getState().clear(); // never show one account's numbers to the next
     try {
       await logout();
       localStorage.removeItem('token');

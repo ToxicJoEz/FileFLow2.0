@@ -1,0 +1,67 @@
+
+/* Old “transition: all” hovers glide the same way as the app */
+.card, .btn-primary, .btn-ghost, .btn-outline, .tag, .badge { will-change: auto; }
+
+/* Links inside body copy */
+.legal-body a, .post-body a, .markdown a { color: var(--purple-3); text-decoration-color: rgba(183, 156, 255, .4); text-underline-offset: 3px; transition: color .15s var(--ease), text-decoration-color .15s var(--ease); }
+.legal-body a:hover, .post-body a:hover, .markdown a:hover { color: #d6c8ff; text-decoration-color: currentColor; }
+
+/* Tables and code look like the app's inset areas */
+code, kbd { font-family: var(--mono); }
+kbd { display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 7px; border-radius: 6px; font-size: 12.5px; color: var(--text-2); background: #15101f; border: 1px solid var(--border-2); box-shadow: inset 0 -1px 0 rgba(255,255,255,.06); }
+
+/* The app has no decorative triangles or full-width colour bands: content sits on the grid in cards */
+.geo-a, .geo-tri, .hero-dot, .banner-geo, .pay-geo { display: none !important; }
+.values, .team-section, .gallery { background: transparent; border-top: 0; border-bottom: 0; }
+
+
+/* Old "transition: all" rules: keep them short and var(--ease)d */
+.oauth-btn, .snav-item, .ftype-pill, .forum-post-item { transition-timing-function: var(--ease); }
+
+/* ── Icons that replaced emoji (audit 2026-12-19): one quiet colour system ── */
+.channel-icon { background: var(--purple-dim); color: var(--purple-3); transition: background-color .22s var(--ease), color .22s var(--ease); }
+.channel-card:hover .channel-icon { background: var(--gold-dim); color: var(--gold); }
+.done-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; margin-bottom: 1rem; border-radius: 14px; background: var(--gold-dim); color: var(--gold); }
+.perk { display: flex; align-items: center; gap: 10px; }
+.perk-check { flex: none; color: var(--gold); }
+.tl-dot { color: var(--purple-3); }
+.tl-dot--next { border-color: var(--gold) !important; background: var(--gold-dim) !important; color: var(--gold); }
+.tbi { color: var(--gold); }
+.gthumb-pre { color: var(--purple-3); background: linear-gradient(135deg, var(--bg-3), var(--bg-2)); }.error-link { display: inline-flex; align-items: center; gap: 7px; }
+.error-link svg { color: var(--text-3); transition: color .22s var(--ease); }
+.error-link:hover svg { color: var(--gold); }
+.thread-replies, .pin-icon { display: inline-flex; align-items: center; gap: 5px; }
+.pin-icon { color: var(--gold); }
+
+/* ── Content page header (PageHead.jsx) ── */
+.page-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px 48px;
+  padding: clamp(40px, 7vh, 72px) 0 26px; margin-bottom: clamp(28px, 4vh, 44px);
+  border-bottom: 1px solid var(--border);
+}
+.page-head__kicker { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+/* Title scale (same everywhere): Home hero = .hero-title; public pages = .page-title / PageHead (34-58px);
+   form cards (Beta, Payment) = .form-title (28px); signed-in pages = .app-title (34px, like the desktop app). */
+.page-head__title, .page-title { margin: 0; font-family: var(--display); font-size: clamp(34px, 4.2vw, 58px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; color: var(--text); }
+h1.section-title.page-title { margin-bottom: 1.25rem; }
+.form-title { margin: 0 0 .5rem; font-family: var(--display); font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: var(--text); }
+.app-title, .wd-heading h1 { margin: 0; font-family: var(--display); font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: #fff; }
+.page-head__lead { margin: 14px 0 0; max-width: 560px; font-size: 16.5px; line-height: 1.6; color: var(--text-3); }
+.page-head__aside { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.page-head__bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.head-fact {
+  display: grid; align-content: center; min-width: 118px; padding: 12px 16px; border-radius: 12px;
+  background: var(--bg-2); border: 1px solid var(--border);
+}
+.head-fact__value { font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--text); line-height: 1.1; }
+.head-fact__label { margin-top: 3px; font-size: 12.5px; color: var(--text-3); }
+.head-fact--gold .head-fact__value { color: var(--gold); }
+.head-fact--live .head-fact__label::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--green); vertical-align: 1px; }
+@media (max-width: 860px) {
+  .page-head { grid-template-columns: 1fr; }
+  .page-head__aside { justify-content: flex-start; }
+}
+.head-link { display: inline-flex; align-items: center; gap: 8px; align-self: center; padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--text-2); text-decoration: none; transition: color .22s var(--ease); }
+.head-link:hover { color: var(--gold); }
+.head-link svg { color: var(--gold); }
+.channel-card { text-decoration: none; color: inherit; }

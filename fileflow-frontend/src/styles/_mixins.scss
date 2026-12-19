@@ -18,9 +18,4 @@
 @keyframes blink {
   0%, 100% { opacity: 1; } 50% { opacity: 0; }
 }
-
-.anim-fade-up {
-  opacity: 0; transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
-}
-.anim-fade-up.visible { opacity: 1; transform: translateY(0); }
+/* .anim-fade-up lives in _base.scss (visible by default, revealed only when JS runs). */

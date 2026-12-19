@@ -22,14 +22,7 @@ export default function UserCardModal({ user, onClose }) {
 
   return createPortal(
     <AnimatePresence>
-      <div 
-        style={{ 
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
-          zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: '1rem', width: '100vw', height: '100vh',
-          transform: 'none'
-        }}
-      >
+      <div className="modal-overlay" style={{ background: "none", backdropFilter: "none", WebkitBackdropFilter: "none" }}>
         {/* Backdrop */}
         <motion.div 
           initial={{ opacity: 0 }}
@@ -38,9 +31,7 @@ export default function UserCardModal({ user, onClose }) {
           onClick={onClose}
           style={{
             position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-            background: 'rgba(5, 2, 10, 0.6)',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
+            background: 'rgba(8, 5, 14, .72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
             cursor: 'pointer'
           }}
         />
@@ -55,27 +46,12 @@ export default function UserCardModal({ user, onClose }) {
             position: 'relative',
             width: '100%',
             maxWidth: '380px',
-            background: 'rgba(28, 12, 56, 0.85)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            borderRadius: '24px',
-            border: '1px solid rgba(139, 92, 246, 0.3)',
-            overflow: 'hidden',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(139, 92, 246, 0.1) inset'
+            background: 'var(--bg-2)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-2)', overflow: 'hidden', boxShadow: '0 30px 80px -20px rgba(0, 0, 0, .7)'
           }}
         >
           {/* Close Button */}
-          <button 
-            onClick={onClose}
-            style={{
-              position: 'absolute', top: '16px', right: '16px', zIndex: 10,
-              background: 'rgba(0,0,0,0.4)', border: 'none', color: '#fff',
-              width: '32px', height: '32px', borderRadius: '50%',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              cursor: 'pointer', backdropFilter: 'blur(4px)'
-            }}
-          >
-            <X size={16} />
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Close" style={{ background: "rgba(0,0,0,.4)", color: "#fff" }}>
+            <X size={18} />
           </button>
 
           {/* Banner */}
@@ -91,7 +67,7 @@ export default function UserCardModal({ user, onClose }) {
               position: 'absolute', inset: 0, 
               backgroundImage: user?.accentColor 
                 ? `linear-gradient(${user.accentColor}55 1px, transparent 1px), linear-gradient(90deg, ${user.accentColor}55 1px, transparent 1px)`
-                : `linear-gradient(rgba(124,58,237,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(124,58,237,0.12) 1px, transparent 1px)`,
+                : `linear-gradient(rgba(135, 53, 168,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(135, 53, 168,0.12) 1px, transparent 1px)`,
               backgroundSize: '40px 40px' 
             }}></div>
             <div style={{ 
@@ -117,7 +93,7 @@ export default function UserCardModal({ user, onClose }) {
               <div style={{
                 width: '88px', height: '88px', borderRadius: '50%',
                 background: user?.hasAvatar ? `url(${avatarUrl(user._id, user.avatarVersion || 0)}) center/cover no-repeat` : (user?.accentColor || 'var(--purple)'),
-                border: '4px solid rgba(28, 12, 56, 1)',
+                border: '4px solid rgba(36, 28, 52, 1)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontFamily: 'var(--display)', fontSize: '28px', fontWeight: 800, color: '#fff',
                 boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
@@ -188,11 +164,11 @@ export default function UserCardModal({ user, onClose }) {
                 <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700, fontFamily: 'var(--display)', color: 'var(--text)' }}>
                   {user?.name || 'User'}
                 </h2>
-                <span className="tag gold" style={{ fontSize: '11px', padding: '3px 8px', height: 'fit-content' }}>
+                <span className="tag gold" style={{ fontSize: '12.5px', padding: '3px 8px', height: 'fit-content' }}>
                   {user?.role === 'admin' ? 'Admin' : (user?.plan === 'pro' ? 'Pro Plan' : 'Member')}
                 </span>
               </div>
-              <div style={{ fontSize: '13px', color: 'var(--purple-3)', fontFamily: 'var(--mono)', fontWeight: 500 }}>
+              <div style={{ fontSize: '13px', color: 'var(--purple-3)', fontFamily: 'var(--sans)', fontWeight: 400 }}>
                 @{user?.handle || 'user'}
               </div>
             </div>
@@ -201,12 +177,12 @@ export default function UserCardModal({ user, onClose }) {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
               {/* Only show email if the logged in viewer is an admin */}
               {user?.email && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-3)', fontSize: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-3)', fontSize: '12.5px' }}>
                   <Mail size={13} />
                   <span>{user.email}</span>
                 </div>
               )}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: user?.location ? 'var(--text-3)' : 'var(--text-4)', fontSize: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: user?.location ? 'var(--text-3)' : 'var(--text-4)', fontSize: '12.5px' }}>
                 <MapPin size={13} />
                 <span>{user?.location && user.location.trim() !== '' ? user.location : 'No location set'}</span>
               </div>

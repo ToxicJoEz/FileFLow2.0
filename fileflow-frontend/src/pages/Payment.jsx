@@ -1,3 +1,4 @@
+import { CreditCard } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFormik } from 'formik';
@@ -59,22 +60,14 @@ export default function Payment() {
       {/* LEFT: Order summary */}
       <div className="pay-left">
         <div className="pay-orb"></div>
-        <div className="pay-geo" style={{ borderWidth: '0 24px 42px 24px', borderColor: 'transparent transparent var(--gold) transparent', opacity: 0.1, top: '12%', right: '8%' }}></div>
-        <div className="pay-geo" style={{ borderWidth: '0 16px 28px 16px', borderColor: 'transparent transparent var(--purple-2) transparent', opacity: 0.14, bottom: '22%', left: '6%', animation: 'float 7s ease-in-out infinite' }}></div>
 
-        <div className="pay-logo">
-          <Link to="/" className="nav-logo" style={{ textDecoration: 'none' }}>
-            <img src="/fileflow_app_icon_dark_transparent.png" alt="FileFlow" className="nav-logo-img" />
-            File<span>Flow</span>
-          </Link>
-        </div>
 
         <div className="pay-summary">
-          <div className="trial-pill">🎉 &nbsp;14-day free trial — no charge today</div>
+          <div className="trial-pill">14-day free trial — no charge today</div>
           <div className="pay-plan-box">
             <div className="pbox-label">You're subscribing to</div>
-            <div className="pbox-name">FileFlow Pro</div>
-            <div className="pbox-desc">Full-text search across unlimited files. Regex, OCR, PDF editing, and priority support — all running locally on your PC.</div>
+            <h2 className="pbox-name">FileFlow Pro</h2>
+            <div className="pbox-desc">Full-text search across unlimited files. Regex, OCR, PDF editing, and priority support — the search engine runs on your PC.</div>
             <div className="pbox-price">
               <div className="pbox-amount">{plan === 'mo' ? '$9' : '$6'}</div>
               <div className="pbox-period">/ month</div>
@@ -84,7 +77,7 @@ export default function Payment() {
               <div className="pbox-feat"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>30+ file formats (PDF, DOCX, XLSX…)</div>
               <div className="pbox-feat"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>Regex & Boolean search</div>
               <div className="pbox-feat"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>OCR for scanned PDFs</div>
-              <div className="pbox-feat"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>100% offline — files never leave your PC</div>
+              <div className="pbox-feat"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>Search runs on your PC — files are never uploaded</div>
             </div>
             <div className="pbox-divider"></div>
             <div className="pbox-line"><span>14-day free trial</span><span style={{ color: 'var(--green)' }}>$0.00</span></div>
@@ -99,7 +92,7 @@ export default function Payment() {
         <div className="pay-trust">
           <div className="trust-item"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1.5" y="5.5" width="10" height="6" rx="1" stroke="currentColor" strokeWidth="1.1"/><path d="M4 5.5V4a2.5 2.5 0 015 0v1.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/></svg>Stripe-secured checkout</div>
           <div className="trust-item"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1C4 1 2 3 2 5.5c0 3.5 4.5 6.5 4.5 6.5s4.5-3 4.5-6.5C11 3 9 1 6.5 1z" stroke="currentColor" strokeWidth="1.1"/><path d="M4.5 5.5l1.5 1.5 2.5-2.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/></svg>Cancel anytime</div>
-          <div class="trust-item"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.1"/><path d="M6.5 3.5v3l2 2" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/></svg>7-day refund policy</div>
+          <div className="trust-item"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.1"/><path d="M6.5 3.5v3l2 2" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/></svg>7-day refund policy</div>
         </div>
       </div>
 
@@ -107,76 +100,72 @@ export default function Payment() {
       <div className="pay-right">
         {!isSuccess ? (
           <form onSubmit={formik.handleSubmit}>
-            <div className="pay-form-title">Complete your order</div>
+            <h1 className="form-title pay-form-title">Complete your order</h1>
             <div className="pay-form-sub">Start your free trial now. Your card won't be charged for 14 days.</div>
 
             {/* Plan toggle */}
-            <div className="plan-toggle">
-              <div className={`ptoggle-opt ${plan === 'mo' ? 'on' : ''}`} onClick={() => setPlan('mo')}>
-                <div className="ptoggle-name">Monthly</div>
-                <div className="ptoggle-price">$9 / month</div>
-              </div>
-              <div className={`ptoggle-opt ${plan === 'yr' ? 'on' : ''}`} onClick={() => setPlan('yr')}>
-                <div className="ptoggle-name">Annual &nbsp;<span style={{ fontSize: '10px', background: 'var(--green-dim)', color: 'var(--green)', padding: '1px 7px', borderRadius: '100px' }}>Save 30%</span></div>
-                <div className="ptoggle-price">$6 / month · $76 billed yearly</div>
-              </div>
+            <div className="plan-toggle" role="radiogroup" aria-label="Billing period">
+              <button type="button" role="radio" aria-checked={plan === 'mo'} className={`ptoggle-opt ${plan === 'mo' ? 'on' : ''}`} onClick={() => setPlan('mo')}>
+                <span className="ptoggle-name">Monthly</span>
+                <span className="ptoggle-price">$9 / month</span>
+              </button>
+              <button type="button" role="radio" aria-checked={plan === 'yr'} className={`ptoggle-opt ${plan === 'yr' ? 'on' : ''}`} onClick={() => setPlan('yr')}>
+                <span className="ptoggle-name">Annual <span className="ptoggle-save">Save 30%</span></span>
+                <span className="ptoggle-price">$6 / month · $76 billed yearly</span>
+              </button>
             </div>
 
             {/* Account */}
             <div className="fsec-title">Account details</div>
             <div className="frow2" style={{ marginBottom: '1rem' }}>
               <div className="fgroup">
-                <label>First name</label>
-                <input type="text" name="firstName" className="input" placeholder="Ahmed" value={formik.values.firstName} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-                {formik.touched.firstName && formik.errors.firstName && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.firstName}</div>}
+                <label htmlFor="pay-firstName">First name</label>
+                <input id="pay-firstName" type="text" name="firstName" className="input" placeholder="Ahmed" value={formik.values.firstName} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                {formik.touched.firstName && formik.errors.firstName && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.firstName}</div>}
               </div>
               <div className="fgroup">
-                <label>Last name</label>
-                <input type="text" name="lastName" className="input" placeholder="Al-Rashidi" value={formik.values.lastName} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-                {formik.touched.lastName && formik.errors.lastName && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.lastName}</div>}
+                <label htmlFor="pay-lastName">Last name</label>
+                <input id="pay-lastName" type="text" name="lastName" className="input" placeholder="Al-Rashidi" value={formik.values.lastName} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                {formik.touched.lastName && formik.errors.lastName && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.lastName}</div>}
               </div>
             </div>
             <div className="fgroup">
-              <label>Email address</label>
-              <input type="email" name="email" className="input" placeholder="you@company.com" value={formik.values.email} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-              {formik.touched.email && formik.errors.email && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.email}</div>}
+              <label htmlFor="pay-email">Email address</label>
+              <input id="pay-email" type="email" name="email" className="input" placeholder="you@company.com" value={formik.values.email} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+              {formik.touched.email && formik.errors.email && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.email}</div>}
             </div>
             <div className="fgroup">
-              <label>Password</label>
-              <input type="password" name="password" className="input" placeholder="Create a password (min. 8 chars)" value={formik.values.password} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-              {formik.touched.password && formik.errors.password && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.password}</div>}
+              <label htmlFor="pay-password">Password</label>
+              <input id="pay-password" type="password" name="password" className="input" placeholder="Create a password (min. 8 chars)" value={formik.values.password} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+              {formik.touched.password && formik.errors.password && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.password}</div>}
             </div>
 
             {/* Payment */}
             <div className="fsec-title">Payment details</div>
             <div className="fgroup">
-              <label>Card number</label>
-              <div className={`card-wrap ${formik.touched.cardNumber && formik.errors.cardNumber ? 'error-border' : ''}`} style={formik.touched.cardNumber && formik.errors.cardNumber ? { borderColor: 'rgba(239,68,68,0.5)' } : {}}>
-                <input type="text" name="cardNumber" placeholder="1234  5678  9012  3456" maxLength={19} value={formik.values.cardNumber} onChange={handleCardNumber} onBlur={formik.handleBlur} />
-                <div className="card-chips">
-                  <div className="chip" style={{ background: '#1a1f71', color: '#fff' }}>VISA</div>
-                  <div className="chip" style={{ background: '#EB001B', color: '#fff' }}>MC</div>
-                  <div className="chip" style={{ background: '#2557D6', color: '#fff' }}>AMEX</div>
-                </div>
+              <label htmlFor="pay-cardNumber">Card number</label>
+              <div className={`card-wrap ${formik.touched.cardNumber && formik.errors.cardNumber ? 'error-border' : ''}`} style={formik.touched.cardNumber && formik.errors.cardNumber ? { borderColor: 'rgba(248, 113, 113,0.5)' } : {}}>
+                <input id="pay-cardNumber" type="text" name="cardNumber" placeholder="1234  5678  9012  3456" maxLength={19} value={formik.values.cardNumber} onChange={handleCardNumber} onBlur={formik.handleBlur} />
+                <span className="card-chips" title="Visa, Mastercard and Amex accepted"><CreditCard size={18} aria-hidden="true" /></span>
               </div>
-              {formik.touched.cardNumber && formik.errors.cardNumber && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.cardNumber}</div>}
+              {formik.touched.cardNumber && formik.errors.cardNumber && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.cardNumber}</div>}
             </div>
             
             <div className="frow3">
               <div className="fgroup">
-                <label>Name on card</label>
-                <input type="text" name="cardName" className="input" placeholder="Ahmed Al-Rashidi" value={formik.values.cardName} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-                {formik.touched.cardName && formik.errors.cardName && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.cardName}</div>}
+                <label htmlFor="pay-cardName">Name on card</label>
+                <input id="pay-cardName" type="text" name="cardName" className="input" placeholder="Ahmed Al-Rashidi" value={formik.values.cardName} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                {formik.touched.cardName && formik.errors.cardName && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.cardName}</div>}
               </div>
               <div className="fgroup">
-                <label>Expiry</label>
-                <input type="text" name="expiry" className="input" placeholder="MM / YY" maxLength={7} value={formik.values.expiry} onChange={handleExpiry} onBlur={formik.handleBlur} />
-                {formik.touched.expiry && formik.errors.expiry && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.expiry}</div>}
+                <label htmlFor="pay-expiry">Expiry</label>
+                <input id="pay-expiry" type="text" name="expiry" className="input" placeholder="MM / YY" maxLength={7} value={formik.values.expiry} onChange={handleExpiry} onBlur={formik.handleBlur} />
+                {formik.touched.expiry && formik.errors.expiry && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.expiry}</div>}
               </div>
               <div className="fgroup">
-                <label>CVC</label>
-                <input type="text" name="cvc" className="input" placeholder="•••" maxLength={4} value={formik.values.cvc} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-                {formik.touched.cvc && formik.errors.cvc && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.cvc}</div>}
+                <label htmlFor="pay-cvc">CVC</label>
+                <input id="pay-cvc" type="text" name="cvc" className="input" placeholder="•••" maxLength={4} value={formik.values.cvc} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                {formik.touched.cvc && formik.errors.cvc && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.cvc}</div>}
               </div>
             </div>
             
@@ -185,7 +174,7 @@ export default function Payment() {
               Processed securely by Stripe. We never store your card details.
             </div>
 
-            <button type="submit" className="pay-btn btn-loader" disabled={isProcessing}>
+            <button type="submit" className="btn-primary btn-lg pay-btn btn-loader" disabled={isProcessing}>
               {!isProcessing ? (
                 <>
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2C5.13 2 2 5.13 2 9s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7z" stroke="currentColor" strokeWidth="1.4"/><path d="M6 9l2 2 4-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -203,7 +192,7 @@ export default function Payment() {
               )}
             </button>
 
-            <p style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--text-4)', textAlign: 'center', marginTop: '1rem', lineHeight: 1.7 }}>
+            <p style={{ fontFamily: 'var(--sans)', fontSize: '12.5px', color: 'var(--text-4)', textAlign: 'center', marginTop: '1rem', lineHeight: 1.7 }}>
               By subscribing you agree to our <Link to="/terms" style={{ color: 'var(--text-3)' }}>Terms</Link> and <Link to="/privacy" style={{ color: 'var(--text-3)' }}>Privacy Policy</Link>.<br />
               Cancel anytime from your dashboard. Refunds within 7 days of first charge.
             </p>
@@ -211,19 +200,18 @@ export default function Payment() {
         ) : (
           <div className="pay-success on">
             <div className="sring">✓</div>
-            <div className="s-title">You're in! 🎉</div>
+            <div className="s-title">You're in!</div>
             <div className="s-sub">Your FileFlow Pro trial is active. Check your email for your download link and welcome kit.</div>
             <div className="s-steps">
               <div className="s-step"><div className="s-step-n">1</div><div className="s-step-t"><strong>Check your email</strong> — download link sent to <span style={{ color: 'var(--gold)' }}>{formik.values.email}</span></div></div>
               <div className="s-step"><div className="s-step-n">2</div><div className="s-step-t"><strong>Install FileFlow</strong> — 12 MB installer, no admin rights needed on Windows 10/11</div></div>
               <div className="s-step"><div className="s-step-n">3</div><div className="s-step-t"><strong>Point it at your folders</strong> — and start finding anything inside any file in seconds</div></div>
             </div>
-            <Link to="/dashboard" className="btn-primary btn-lg" style={{ display: 'flex', width: '100%', justifyContent: 'center' }}>Go to your dashboard →</Link>
-            <div style={{ marginTop: '1rem' }}><Link to="/" style={{ fontFamily: 'var(--mono)', fontSize: '12px', color: 'var(--text-3)', textDecoration: 'none' }}>← Back to homepage</Link></div>
+            <Link to="/dashboard" className="btn-primary btn-lg" style={{ width: '100%' }}>Go to your dashboard →</Link>
+            <div style={{ marginTop: '1rem' }}><Link to="/" style={{ fontFamily: 'var(--sans)', fontSize: '12.5px', color: 'var(--text-3)', textDecoration: 'none' }}>← Back to homepage</Link></div>
           </div>
         )}
       </div>
-      <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 }

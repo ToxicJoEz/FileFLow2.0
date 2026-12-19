@@ -14,7 +14,7 @@ export default function Terms() {
       <section className="legal-hero section">
         <div className="container">
           <div className="section-label">Legal</div>
-          <h1 className="section-title">Terms of Service</h1>
+          <h1 className="section-title page-title">Terms of Service</h1>
           <p className="section-desc">Please read these terms carefully before using FileFlow.</p>
         </div>
       </section>
@@ -56,7 +56,7 @@ export default function Terms() {
 
             <div className="legal-section" id="privacy">
               <h2>3. Privacy & Data</h2>
-              <div className="legal-highlight"><p>📁 <strong>FileFlow does not upload your files.</strong> All search processing happens locally on your device. No file content, filenames, file paths, search terms, or per-document metadata is transmitted to our servers. Account-linked technical diagnostics are sent automatically for administrator troubleshooting.</p></div>
+              <div className="legal-highlight"><p><strong>FileFlow does not upload your files.</strong> All search processing happens locally on your device. No file content, filenames, file paths, search terms, or per-document metadata is transmitted to our servers. Account-linked technical diagnostics are sent automatically for administrator troubleshooting.</p></div>
               <p>We collect only:</p>
               <ul>
                 <li>Account information (email, name) provided at registration</li>

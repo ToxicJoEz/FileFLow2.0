@@ -1,50 +1,69 @@
+/* Website tokens, taken from the desktop app (fileflow-app/ui/src/styles/_variables.scss + _ui.scss).
+   The app is the blueprint: black page with a faint violet grid, solid plum cards, soft violet
+   hairlines, gold for the one main action/highlight, deep purple for "selected".
+   Old token names are kept so every page picks up the new colours without a rename. */
 :root {
-  /* Brand Colors */
-  --bg:           #0f0520;
-  --bg-1:         #160730;
-  --bg-2:         #1e0a40;
-  --bg-3:         #270d52;
-  --surface:      #2a0f5e;
-  --surface-2:    #341470;
-  --surface-3:    #3d1a80;
-  --border:       rgba(139, 92, 246, 0.18);
-  --border-2:     rgba(139, 92, 246, 0.32);
-  --border-3:     rgba(139, 92, 246, 0.5);
+  /* Surfaces (dark to light) */
+  --bg:           #000000;               /* page, same as the app */
+  --bg-1:         #1b1528;               /* sunk areas, sidebar */
+  --bg-2:         #261e35;               /* cards / panels (app --ui-panel) */
+  --bg-3:         #2e2442;               /* raised controls (app --ui-raised) */
+  --surface:      #2e2442;
+  --surface-2:    #3a2d52;               /* hover on raised */
+  --surface-3:    #472b78;               /* selected (app --palette-deep-purple) */
+  --ribbon:       #211934;               /* top bar (app --bg-sidebar) */
+  --input:        #1b1629;               /* fields (app --bg-input) */
 
-  /* Gold Accent */
-  --gold:         #f5a623;
-  --gold-2:       #fbbf24;
-  --gold-3:       #fcd34d;
-  --gold-dim:     rgba(245, 166, 35, 0.15);
-  --gold-glow:    rgba(245, 166, 35, 0.25);
+  /* Hairlines */
+  --border:       rgba(190, 160, 236, 0.14);
+  --border-2:     rgba(190, 160, 236, 0.26);
+  --border-3:     rgba(190, 160, 236, 0.4);
 
-  /* Purple Accent */
-  --purple:       #7c3aed;
-  --purple-2:     #8b5cf6;
-  --purple-3:     #a78bfa;
-  --purple-dim:   rgba(124, 58, 237, 0.2);
-  --purple-glow:  rgba(124, 58, 237, 0.35);
+  /* Gold (app --gold-*) */
+  --gold:         #f7c51e;
+  --gold-2:       #ffdf3e;
+  --gold-3:       #ffe85e;
+  --gold-dim:     rgba(247, 197, 30, 0.12);
+  --gold-glow:    rgba(247, 197, 30, 0.22);
 
-  /* Text */
-  --text:         #ffffff;
-  --text-2:       #c4b5d4;
-  --text-3:       #7c6d8e;
-  --text-4:       #4a3d5e;
+  /* Purple (app --accent-* and palette) */
+  --purple:       #8735a8;               /* app action purple */
+  --purple-2:     #9a46b9;               /* its hover */
+  --purple-3:     #b79cff;               /* links, soft violet text */
+  --purple-dim:   rgba(135, 53, 168, 0.16);
+  --purple-glow:  rgba(135, 53, 168, 0.35);
+  --deep-purple:  #472b78;
 
-  /* Status */
-  --green:        #10b981;
-  --green-dim:    rgba(16, 185, 129, 0.12);
-  --red:          #ef4444;
-  --red-dim:      rgba(239, 68, 68, 0.12);
+  /* Text (app) */
+  --text:         #f3f2ed;
+  --text-2:       #d6cfe0;
+  --text-3:       #b3a8c2;
+  --text-4:       #8f84a0;
 
-  /* Typography */
-  --display:      system-ui, -apple-system, sans-serif;
-  --sans:         system-ui, -apple-system, sans-serif;
-  --mono:         ui-monospace, SFMono-Regular, monospace;
+  /* Status (app --ui-*) */
+  --green:        #34d399;
+  --green-dim:    rgba(52, 211, 153, 0.1);
+  --red:          #f87171;
+  --red-dim:      rgba(248, 113, 113, 0.1);
+  --amber:        #fbbf24;
+  --blue:         #60a5fa;
 
-  /* Layout */
-  --radius:       10px;
-  --radius-lg:    16px;
+  /* Search-type colours, same as the app's mode picker */
+  --mode-standard: #9d7cf0;
+  --mode-fuzzy:    #f0b429;
+  --mode-semantic: #38bdf8;
+
+  /* Typography: the app uses Segoe UI on Windows */
+  --display:      "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --sans:         "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono:         ui-monospace, "Cascadia Code", Consolas, SFMono-Regular, monospace;
+
+  /* Shape and motion (app --ui-radius*, --ui-ease) */
+  --radius:       10px;                  /* controls */
+  --radius-md:    14px;
+  --radius-lg:    18px;                  /* panels */
   --radius-xl:    24px;
-  --max-w:        1200px;
+  --ease:         cubic-bezier(.16, 1, .3, 1);
+  --max-w:        1280px;
+  --nav-h:        76px;
 }

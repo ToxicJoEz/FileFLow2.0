@@ -4,6 +4,9 @@ import { getAllUsersAdmin, toggleBanUser, toggleSoftDeleteUser } from '../servic
 import AdminUserActionModal from '../components/AdminUserActionModal';
 import AdminEditUserModal from '../components/AdminEditUserModal';
 import CustomSelect from '../components/CustomSelect';
+import SkeletonCards from '../components/Skeleton';
+import EmptyState from '../components/EmptyState';
+import PillTabs from '../components/PillTabs';
 import { toast } from 'react-toastify';
 import { avatarUrl } from '../utils/avatarUrl';
 
@@ -35,7 +38,7 @@ export default function AdminUsers() {
       });
       if (res?.success) {
         setUsers(res.data);
-        setPagination(res.pagination);
+        if (res.pagination) setPagination(res.pagination);
       }
     } catch (err) {
       toast.error('Failed to load users');
@@ -126,22 +129,21 @@ export default function AdminUsers() {
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span className="tag gold" style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span className="tag gold" style={{ fontSize: '12.5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Admin Panel
             </span>
-            <span style={{ fontSize: '12px', fontFamily: 'var(--mono)', color: 'var(--text-3)' }}>
+            <span style={{ fontSize: '12.5px', fontFamily: 'var(--sans)', color: 'var(--text-3)' }}>
               {pagination.total} Total Users
             </span>
           </div>
-          <h1 style={{ fontFamily: 'var(--display)', fontSize: '26px', fontWeight: 700, color: 'var(--text)', marginTop: '4px' }}>
+          <h1 className="app-title" style={{ marginTop: '4px' }}>
             User Management
           </h1>
         </div>
 
         <button 
           onClick={fetchUsers}
-          className="btn-ghost"
-          style={{ fontSize: '12px', padding: '8px 14px', display: 'flex', alignItems: 'center', gap: '6px' }}
+          className="btn-ghost btn-sm"
           disabled={loading}
         >
           <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
@@ -159,67 +161,20 @@ export default function AdminUsers() {
             <input 
               type="text" 
               className="input" 
-              placeholder="Search by ID, name, @handle, email, location..." 
+              placeholder="Search by ID, name, @handle, email, location..." aria-label="Search users" 
               value={search}
               onChange={handleSearchChange}
-              style={{ paddingLeft: '38px', width: '100%', fontSize: '13px' }}
+              style={{ paddingLeft: '38px', width: '100%' }}
             />
           </div>
 
-          {/* Status Filter Tabs */}
-          <div style={{ display: 'flex', gap: '6px', background: 'var(--bg)', padding: '4px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-            {[
-              { id: 'all', label: 'All Status' },
-              { id: 'active', label: 'Active' },
-              { id: 'banned', label: 'Banned' },
-              { id: 'deleted', label: 'Deleted' }
-            ].map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => handleStatusChange(tab.id)}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '6px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  border: 'none',
-                  cursor: 'pointer',
-                  background: statusFilter === tab.id ? (tab.id === 'banned' ? 'var(--red)' : tab.id === 'deleted' ? 'var(--bg-3)' : 'var(--purple)') : 'transparent',
-                  color: statusFilter === tab.id ? '#fff' : 'var(--text-3)',
-                  transition: 'all 0.2s'
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Role Filter Tabs */}
-          <div style={{ display: 'flex', gap: '6px', background: 'var(--bg)', padding: '4px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-            {[
-              { id: 'all', label: 'All Roles' },
-              { id: 'admin', label: 'Admins' },
-              { id: 'user', label: 'Members' }
-            ].map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => handleRoleChange(tab.id)}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '6px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  border: 'none',
-                  cursor: 'pointer',
-                  background: roleFilter === tab.id ? 'var(--purple)' : 'transparent',
-                  color: roleFilter === tab.id ? '#fff' : 'var(--text-3)',
-                  transition: 'all 0.2s'
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          {/* Status and role filters */}
+          <PillTabs id="users-status" label="Filter by status" value={statusFilter} onChange={handleStatusChange} items={[
+            { key: 'all', label: 'All status' }, { key: 'active', label: 'Active' }, { key: 'banned', label: 'Banned' }, { key: 'deleted', label: 'Deleted' },
+          ]} />
+          <PillTabs id="users-role" label="Filter by role" value={roleFilter} onChange={handleRoleChange} items={[
+            { key: 'all', label: 'All roles' }, { key: 'admin', label: 'Admins' }, { key: 'user', label: 'Members' },
+          ]} />
 
           {/* Sort Selector */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '170px' }}>
@@ -243,16 +198,9 @@ export default function AdminUsers() {
 
       {/* Users Grid */}
       {loading && users.length === 0 ? (
-        <div className="info-box" style={{ padding: '3rem', textAlign: 'center' }}>
-          <div style={{ width: '24px', height: '24px', border: '2px solid var(--border-2)', borderTopColor: 'var(--gold)', borderRadius: '50%', margin: '0 auto 12px', animation: 'spin 1s linear infinite' }}></div>
-          <p style={{ color: 'var(--text-3)', fontSize: '13px' }}>Loading user directory...</p>
-        </div>
+        <SkeletonCards count={6} columns={3} height={120} label="Loading users" />
       ) : users.length === 0 ? (
-        <div className="info-box" style={{ padding: '3rem', textAlign: 'center' }}>
-          <UserIcon size={32} color="var(--text-4)" style={{ margin: '0 auto 12px' }} />
-          <h4 style={{ color: 'var(--text)', marginBottom: '4px' }}>No users match your filters</h4>
-          <p style={{ color: 'var(--text-3)', fontSize: '13px' }}>Try adjusting your search keywords, status, or role filters.</p>
-        </div>
+        <EmptyState icon={<UserIcon />} title="No users match your filters">Try adjusting your search keywords, status, or role filters.</EmptyState>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
           {users.map(u => (
@@ -265,10 +213,10 @@ export default function AdminUsers() {
                 gap: '12px',
                 padding: '18px',
                 position: 'relative',
-                transition: 'border-color 0.2s, transform 0.2s',
+                transition: 'border-color .22s var(--ease), transform .22s var(--ease)',
                 cursor: 'pointer',
                 opacity: u.isDeleted ? 0.6 : (u.isBanned ? 0.75 : 1),
-                borderColor: u.isDeleted ? 'rgba(239, 68, 68, 0.2)' : (u.isBanned ? 'rgba(239, 68, 68, 0.4)' : 'var(--border)')
+                borderColor: u.isDeleted ? 'rgba(248, 113, 113, .2)' : (u.isBanned ? 'rgba(248, 113, 113, .4)' : 'var(--border)')
               }}
               onClick={() => setEditUser(u)}
               onMouseEnter={(e) => {
@@ -276,7 +224,7 @@ export default function AdminUsers() {
                 e.currentTarget.style.transform = 'translateY(-2px)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = u.isDeleted ? 'rgba(239, 68, 68, 0.2)' : (u.isBanned ? 'rgba(239, 68, 68, 0.4)' : 'var(--border)');
+                e.currentTarget.style.borderColor = u.isDeleted ? 'rgba(248, 113, 113, 0.2)' : (u.isBanned ? 'rgba(248, 113, 113, 0.4)' : 'var(--border)');
                 e.currentTarget.style.transform = 'translateY(0)';
               }}
             >
@@ -311,25 +259,25 @@ export default function AdminUsers() {
                     </h3>
                     
                     <div style={{ display: 'flex', gap: '4px' }}>
-                      {u.isDeleted && <span className="tag red" style={{ fontSize: '9px', padding: '1px 6px' }}>Deleted</span>}
-                      {u.isBanned && <span className="tag red" style={{ fontSize: '9px', padding: '1px 6px' }}>Banned</span>}
+                      {u.isDeleted && <span className="tag red" style={{ fontSize: '12.5px', padding: '1px 6px' }}>Deleted</span>}
+                      {u.isBanned && <span className="tag red" style={{ fontSize: '12.5px', padding: '1px 6px' }}>Banned</span>}
                       <span 
                         className={`tag ${u.role === 'admin' ? 'green' : 'gold'}`}
-                        style={{ fontSize: '10px', padding: '2px 8px', flexShrink: 0 }}
+                        style={{ fontSize: '12.5px', padding: '2px 8px', flexShrink: 0 }}
                       >
                         {u.role === 'admin' ? 'Admin' : 'Member'}
                       </span>
                     </div>
                   </div>
 
-                  <div style={{ fontSize: '12px', color: 'var(--text-3)', fontFamily: 'var(--mono)', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: '12.5px', color: 'var(--text-3)', fontFamily: 'var(--sans)', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {u.handle ? `@${u.handle}` : u.email}
                   </div>
                 </div>
               </div>
 
               {/* Bio Excerpt */}
-              <p style={{ fontSize: '12px', color: 'var(--text-2)', margin: 0, lineHeight: 1.5, minHeight: '36px', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+              <p style={{ fontSize: '12.5px', color: 'var(--text-2)', margin: 0, lineHeight: 1.5, minHeight: '36px', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
                 {u.isBanned ? (
                   <span style={{ color: 'var(--red)' }}>?? Ban Reason: {u.banReason || 'Account suspended'}</span>
                 ) : u.isDeleted ? (
@@ -340,7 +288,7 @@ export default function AdminUsers() {
               </p>
 
               {/* Footer Metadata */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid var(--border)', fontSize: '11px', color: 'var(--text-3)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid var(--border)', fontSize: '12.5px', color: 'var(--text-3)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <MapPin size={12} color="var(--text-4)" />
                   <span style={{ maxWidth: '110px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -348,7 +296,7 @@ export default function AdminUsers() {
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontFamily: 'var(--mono)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontFamily: 'var(--sans)' }}>
                   <Calendar size={12} color="var(--text-4)" />
                   <span>{new Date(u.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                 </div>
@@ -356,7 +304,7 @@ export default function AdminUsers() {
 
               {/* Quick Admin Actions Row */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '4px' }}>
-                <span style={{ fontSize: '10px', fontFamily: 'var(--mono)', color: 'var(--text-4)' }}>ID: {u._id.substring(0, 8)}...</span>
+                <span style={{ fontSize: '12.5px', fontFamily: 'var(--sans)', color: 'var(--text-4)' }}>ID: {u._id.substring(0, 8)}...</span>
 
                 <div style={{ display: 'flex', gap: '6px' }} onClick={e => e.stopPropagation()}>
                   {/* Ban/Unban Button */}
@@ -364,16 +312,7 @@ export default function AdminUsers() {
                     type="button"
                     onClick={(e) => openActionModal(e, u, u.isBanned ? 'unban' : 'ban')}
                     disabled={actionLoading === u._id}
-                    className="btn-ghost"
-                    style={{
-                      fontSize: '11px',
-                      padding: '4px 8px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      color: u.isBanned ? 'var(--green)' : 'var(--red)',
-                      borderColor: u.isBanned ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'
-                    }}
+                    className="btn-ghost btn-sm" style={{ color: u.isBanned ? 'var(--green)' : 'var(--red)', borderColor: u.isBanned ? 'rgba(52, 211, 153, 0.3)' : 'rgba(248, 113, 113, .3)' }}
                     title={u.isBanned ? 'Unban User' : 'Ban User'}
                   >
                     <Ban size={12} />
@@ -385,16 +324,7 @@ export default function AdminUsers() {
                     type="button"
                     onClick={(e) => openActionModal(e, u, u.isDeleted ? 'restore' : 'delete')}
                     disabled={actionLoading === u._id}
-                    className="btn-ghost"
-                    style={{
-                      fontSize: '11px',
-                      padding: '4px 8px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      color: u.isDeleted ? 'var(--gold)' : 'var(--text-3)',
-                      borderColor: u.isDeleted ? 'rgba(245, 166, 35, 0.3)' : 'var(--border)'
-                    }}
+                    className="btn-ghost btn-sm" style={{ color: u.isDeleted ? 'var(--gold)' : 'var(--text-3)', borderColor: u.isDeleted ? 'rgba(247, 197, 30, 0.3)' : 'var(--border)' }}
                     title={u.isDeleted ? 'Restore Account' : 'Soft Delete Account'}
                   >
                     {u.isDeleted ? <Undo2 size={12} /> : <Trash2 size={12} />}
@@ -412,21 +342,19 @@ export default function AdminUsers() {
       {pagination.pages > 1 && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginTop: '1.5rem' }}>
           <button 
-            className="btn-ghost"
-            style={{ padding: '6px 12px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}
+            className="btn-ghost btn-sm"
             disabled={page <= 1 || loading}
             onClick={() => setPage(p => Math.max(1, p - 1))}
           >
             <ChevronLeft size={14} /> Previous
           </button>
           
-          <span style={{ fontSize: '12px', fontFamily: 'var(--mono)', color: 'var(--text-3)' }}>
+          <span style={{ fontSize: '12.5px', fontFamily: 'var(--sans)', color: 'var(--text-3)' }}>
             Page {page} of {pagination.pages}
           </span>
 
           <button 
-            className="btn-ghost"
-            style={{ padding: '6px 12px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}
+            className="btn-ghost btn-sm"
             disabled={page >= pagination.pages || loading}
             onClick={() => setPage(p => Math.min(pagination.pages, p + 1))}
           >

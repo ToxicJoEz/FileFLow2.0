@@ -1,60 +1,39 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { BrandMark } from './Navbar';
+
+const COLUMNS = [
+  { title: 'Product', links: [['/', 'Home'], ['/about', 'About'], ['/screenshots', 'Screenshots'], ['/pricing', 'Pricing'], ['/roadmap', 'Roadmap'], ['/changelog', 'Changelog']] },
+  { title: 'Community', links: [['/community', 'Forum'], ['/blog', 'Blog'], ['/dashboard/achievements', 'Achievements'], ['/contact', 'Contact']] },
+  { title: 'Legal', links: [['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy']] },
+];
 
 export default function Footer() {
   return (
-    <footer>
+    <footer className="site-footer">
       <div className="footer-grid">
         <div className="footer-brand">
-          <Link to="/" className="nav-logo" style={{ textDecoration: 'none' }}>
-            <img src="/fileflow_horizontal_white_transparent.png" alt="FileFlow" className="nav-logo-full" />
-          </Link>
-          <p>Your all-in-one file management platform. Fast. Smart. Simple. Search inside every document instantly — 100% offline.</p>
-          <div style={{ marginTop: '1.25rem', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <Link to="/" className="nav-logo" aria-label="FileFlow home"><BrandMark /></Link>
+          <p>Your all-in-one file management platform. Fast. Smart. Simple. Search inside every document instantly.</p>
+          <div className="footer-tags">
             <span className="tag green">v0.9.4 Beta</span>
             <span className="tag">Windows 10/11</span>
-            <span className="tag">100% Offline</span>
           </div>
+          <Link to="/beta" className="btn-primary footer-cta">Join the beta <ArrowRight size={16} /></Link>
         </div>
-        <div className="footer-col">
-          <h4>Product</h4>
-          <ul>
-            <li><Link to="/">Home</Link></li>
-            <li><Link to="/about">About</Link></li>
-            <li><Link to="/screenshots">Screenshots</Link></li>
-            <li><Link to="/pricing">Pricing</Link></li>
-            <li><Link to="/roadmap">Roadmap</Link></li>
-            <li><Link to="/changelog">Changelog</Link></li>
-            <li><Link to="/beta">Join Beta</Link></li>
-          </ul>
-        </div>
-        <div className="footer-col">
-          <h4>Community</h4>
-          <ul>
-            <li><Link to="/community">Forum</Link></li>
-            <li><Link to="/blog">Blog</Link></li>
-            <li><Link to="/profile">Profiles</Link></li>
-            <li><Link to="/achievements">Achievements</Link></li>
-            <li><Link to="/contact">Contact</Link></li>
-          </ul>
-        </div>
-        <div className="footer-col">
-          <h4>Legal</h4>
-          <ul>
-            <li><Link to="/terms">Terms of Service</Link></li>
-            <li><Link to="/privacy">Privacy Policy</Link></li>
-          </ul>
-        </div>
+        {COLUMNS.map((col) => (
+          <nav className="footer-col" key={col.title} aria-label={col.title}>
+            <h2>{col.title}</h2>
+            <ul>
+              {col.links.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}
+            </ul>
+          </nav>
+        ))}
       </div>
       <div className="footer-bottom">
-        <p>© 2026 FileFlow. All rights reserved.</p>
-        <p style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          Built with care · Windows Desktop App
-          <span style={{ color: 'var(--border-2)' }}>·</span>
-          <Link to="/privacy" style={{ color: 'var(--text-4)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={(e) => e.target.style.color='var(--gold)'} onMouseOut={(e) => e.target.style.color='var(--text-4)'}>Privacy</Link>
-          <span style={{ color: 'var(--border-2)' }}>·</span>
-          <Link to="/terms" style={{ color: 'var(--text-4)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseOver={(e) => e.target.style.color='var(--gold)'} onMouseOut={(e) => e.target.style.color='var(--text-4)'}>Terms</Link>
-        </p>
+        <p>© {new Date().getFullYear()} FileFlow. All rights reserved.</p>
+        <p>Built with care · Windows desktop app</p>
       </div>
     </footer>
   );

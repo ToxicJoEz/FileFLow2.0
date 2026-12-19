@@ -5,18 +5,7 @@
   justify-content: center;
   padding: 100px 2rem 4rem;
   position: relative;
-}
-.beta-orb {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 600px;
-  height: 400px;
-  background: radial-gradient(ellipse, rgba(124,58,237,0.2) 0%, transparent 70%);
-  pointer-events: none;
-}
-.beta-card {
+}.beta-card {
   background: var(--bg-1);
   border: 1px solid var(--border-2);
   border-radius: var(--radius-xl);

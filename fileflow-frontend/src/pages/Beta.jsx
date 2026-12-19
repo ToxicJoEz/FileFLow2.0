@@ -1,3 +1,4 @@
+import { CheckCircle2, Check } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFormik } from 'formik';
@@ -52,9 +53,8 @@ export default function Beta() {
   if (isSuccess) {
     return (
       <div className="beta-wrap">
-        <div className="beta-orb"></div>
         <div className="beta-card" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
-          <div style={{ fontSize: '48px', marginBottom: '1rem' }}>🎉</div>
+          <div className="done-icon"><CheckCircle2 size={26} aria-hidden="true" /></div>
           <h2 style={{ fontFamily: 'var(--display)', fontSize: '28px', fontWeight: 700, color: 'var(--text)', marginBottom: '1rem' }}>You're on the list!</h2>
           <p style={{ color: 'var(--text-2)', marginBottom: '2rem' }}>Keep an eye on your inbox. We'll email you as soon as a spot opens up for the FileFlow Beta.</p>
           <Link to="/" className="btn-ghost">Return to home</Link>
@@ -65,22 +65,15 @@ export default function Beta() {
 
   return (
     <div className="beta-wrap">
-      <div className="beta-orb"></div>
       <div className="beta-card">
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', textDecoration: 'none', fontFamily: 'var(--display)', fontSize: '22px', fontWeight: 700, color: 'var(--text)', letterSpacing: '-.02em' }}>
-            <img src="/fileflow_app_icon_dark_transparent.png" alt="FileFlow" style={{ width: '40px', height: '40px', objectFit: 'contain' }} />
-            File<span style={{ color: 'var(--gold)' }}>Flow</span>
-          </Link>
-        </div>
         
         <div className="perks">
-          <div className="perk"><span style={{ color: 'var(--green)' }}>✓</span>Free 14-day Pro trial when launched</div>
-          <div className="perk"><span style={{ color: 'var(--green)' }}>✓</span>Early access to new features</div>
-          <div className="perk"><span style={{ color: 'var(--green)' }}>✓</span>50% off when you convert to paid</div>
+          <div className="perk"><Check size={16} className="perk-check" aria-hidden="true" />Free 14-day Pro trial when launched</div>
+          <div className="perk"><Check size={16} className="perk-check" aria-hidden="true" />Early access to new features</div>
+          <div className="perk"><Check size={16} className="perk-check" aria-hidden="true" />50% off when you convert to paid</div>
         </div>
         
-        <h1 style={{ fontFamily: 'var(--display)', fontSize: '26px', fontWeight: 700, color: 'var(--text)', textAlign: 'center', marginBottom: '.5rem', letterSpacing: '-.02em' }}>
+        <h1 className="form-title" style={{ textAlign: 'center' }}>
           Join the Beta Waitlist
         </h1>
         <p style={{ fontSize: '14px', color: 'var(--text-3)', textAlign: 'center', marginBottom: '2rem' }}>
@@ -90,26 +83,26 @@ export default function Beta() {
         <form onSubmit={formik.handleSubmit}>
           <div className="form-row">
             <div className="form-group">
-              <label>First name</label>
-              <input type="text" name="firstName" className="input" placeholder="Alex" value={formik.values.firstName} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-              {formik.touched.firstName && formik.errors.firstName && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.firstName}</div>}
+              <label htmlFor="beta-firstName">First name</label>
+              <input id="beta-firstName" type="text" name="firstName" className="input" placeholder="Alex" value={formik.values.firstName} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+              {formik.touched.firstName && formik.errors.firstName && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.firstName}</div>}
             </div>
             <div className="form-group">
-              <label>Last name</label>
-              <input type="text" name="lastName" className="input" placeholder="Morgan" value={formik.values.lastName} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-              {formik.touched.lastName && formik.errors.lastName && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.lastName}</div>}
+              <label htmlFor="beta-lastName">Last name</label>
+              <input id="beta-lastName" type="text" name="lastName" className="input" placeholder="Morgan" value={formik.values.lastName} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+              {formik.touched.lastName && formik.errors.lastName && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.lastName}</div>}
             </div>
           </div>
           
           <div className="form-group">
-            <label>Email address</label>
-            <input type="email" name="email" className="input" placeholder="alex@company.com" value={formik.values.email} onChange={formik.handleChange} onBlur={formik.handleBlur} />
-            {formik.touched.email && formik.errors.email && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.email}</div>}
+            <label htmlFor="beta-email">Email address</label>
+            <input id="beta-email" type="email" name="email" className="input" placeholder="alex@company.com" value={formik.values.email} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+            {formik.touched.email && formik.errors.email && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.email}</div>}
           </div>
           
           <div className="form-group">
-            <label>How will you use FileFlow?</label>
-            <CustomSelect 
+            <label htmlFor="beta-useCase">How will you use FileFlow?</label>
+            <CustomSelect id="beta-useCase" 
               name="useCase" 
               value={formik.values.useCase} 
               onChange={formik.handleChange} 
@@ -125,23 +118,23 @@ export default function Beta() {
           </div>
           
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '1.5rem' }}>
-            <input type="checkbox" name="terms" id="terms-check" style={{ marginTop: '3px', accentColor: 'var(--gold)' }} checked={formik.values.terms} onChange={formik.handleChange} />
+            <input type="checkbox" name="terms" id="terms-check" style={{ marginTop: '1px', width: '18px', height: '18px', flex: 'none', accentColor: 'var(--gold)' }} checked={formik.values.terms} onChange={formik.handleChange} />
             <div>
               <label htmlFor="terms-check" style={{ fontSize: '13px', color: 'var(--text-3)', margin: 0, fontFamily: 'var(--sans)', fontWeight: 400, cursor: 'pointer' }}>
                 I agree to FileFlow's <Link to="/terms" style={{ color: 'var(--gold)' }}>Terms of Service</Link> and <Link to="/privacy" style={{ color: 'var(--gold)' }}>Privacy Policy</Link>
               </label>
-              {formik.touched.terms && formik.errors.terms && <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '4px' }}>{formik.errors.terms}</div>}
+              {formik.touched.terms && formik.errors.terms && <div style={{ color: 'var(--red)', fontSize: '12.5px', marginTop: '4px' }}>{formik.errors.terms}</div>}
             </div>
           </div>
 
           {formError && (
-            <div style={{ padding: '10px 14px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', color: 'var(--red)', fontSize: '13px', marginBottom: '1rem' }}>
+            <div style={{ padding: '10px 14px', background: 'rgba(248, 113, 113, .1)', border: '1px solid rgba(248, 113, 113, 0.3)', borderRadius: '6px', color: 'var(--red)', fontSize: '13px', marginBottom: '1rem' }}>
               {formError}
             </div>
           )}
           
-          <button type="submit" disabled={isSubmitting} className="btn-primary btn-lg btn-loader" style={{ width: '100%', justifyContent: 'center' }}>
-            {isSubmitting ? <Loader size="sm" inline /> : 'Join the waitlist'}
+          <button type="submit" disabled={isSubmitting} className="btn-primary btn-lg btn-loader" style={{ width: '100%' }}>
+            {isSubmitting ? <><Loader size="sm" inline />Join the waitlist</> : 'Join the waitlist'}
           </button>
         </form>
         

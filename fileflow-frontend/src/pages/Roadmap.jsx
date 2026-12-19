@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import PageHead, { HeadFact } from '../components/PageHead';
 import { CheckCircle2, Clock, Calendar, Lightbulb, ArrowUp, Plus, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 import CustomSelect from '../components/CustomSelect';
 import Loader from '../components/Loader';
+import SkeletonCards from '../components/Skeleton';
+import PillTabs from '../components/PillTabs';
 import { getFeatures, suggestFeature, addOfficialFeature, toggleVote } from '../services/feature.service';
 import { useAuthStore } from '../store/useAuthStore';
 
@@ -230,13 +233,13 @@ export default function Roadmap() {
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button 
                     onClick={() => handleEditPending(feature)}
-                    style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: '11px', cursor: 'pointer', opacity: 0.7, textDecoration: 'underline' }}
+                    style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: '12.5px', cursor: 'pointer', opacity: 0.7, textDecoration: 'underline' }}
                   >
                     Edit
                   </button>
                   <button 
                     onClick={() => handleDelete(feature._id, false)}
-                    style={{ background: 'none', border: 'none', color: 'var(--red)', fontSize: '11px', cursor: 'pointer', opacity: 0.7, textDecoration: 'underline' }}
+                    style={{ background: 'none', border: 'none', color: 'var(--red)', fontSize: '12.5px', cursor: 'pointer', opacity: 0.7, textDecoration: 'underline' }}
                   >
                     Delete
                   </button>
@@ -251,21 +254,28 @@ export default function Roadmap() {
 
   return (
     <>
-      <section className="road-hero section">
-        <div className="road-orb"></div>
-        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
-          <div className="section-label">Roadmap</div>
-          <h1 className="section-title">What we're building<br /><span className="gold-text">next.</span></h1>
-          <p className="section-desc">Vote on features you want most. We ship based on what matters to you.</p>
-          <div className="filters">
-            <button className={`filter-btn ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>All features</button>
-            <button className={`filter-btn ${filter === 'shipped' ? 'active' : ''}`} onClick={() => setFilter('shipped')}>✓ Shipped</button>
-            <button className={`filter-btn ${filter === 'in-progress' ? 'active' : ''}`} onClick={() => setFilter('in-progress')}>⚡ In Progress</button>
-            <button className={`filter-btn ${filter === 'planned' ? 'active' : ''}`} onClick={() => setFilter('planned')}>📋 Planned</button>
-            <button className={`filter-btn ${filter === 'ideas' ? 'active' : ''}`} onClick={() => setFilter('ideas')}>💡 Ideas</button>
-          </div>
-        </div>
-      </section>
+      <div className="container">
+        <PageHead
+          kicker="Roadmap"
+          title="What we're building next."
+          lead="Vote on the features you want most. We ship based on what matters to you."
+          aside={(
+            <>
+              <HeadFact value={features.filter(f => f.status === 'shipped').length} label="Shipped" />
+              <HeadFact value={features.filter(f => f.status === 'in-progress').length} label="In progress" tone="gold" />
+              <HeadFact value={features.filter(f => f.status === 'planned').length} label="Planned" />
+            </>
+          )}
+        >
+          <PillTabs id="roadmap-filter" label="Show features" value={filter} onChange={setFilter} items={[
+            { key: 'all', label: 'All features' },
+            { key: 'shipped', label: 'Shipped', icon: <CheckCircle2 aria-hidden="true" /> },
+            { key: 'in-progress', label: 'In progress', icon: <Clock aria-hidden="true" /> },
+            { key: 'planned', label: 'Planned', icon: <Calendar aria-hidden="true" /> },
+            { key: 'ideas', label: 'Ideas', icon: <Lightbulb aria-hidden="true" /> },
+          ]} />
+        </PageHead>
+      </div>
 
       <div className="container">
         <div className="road-layout">
@@ -275,9 +285,9 @@ export default function Roadmap() {
             <button className={`road-nav-item ${filter === 'planned' ? 'active' : ''}`} onClick={() => { setFilter('all'); scrollTo('planned'); }}><div className="road-nav-dot" style={{ background: 'var(--purple-2)' }}></div>Planned</button>
             <button className={`road-nav-item ${filter === 'ideas' ? 'active' : ''}`} onClick={() => { setFilter('all'); scrollTo('ideas'); }}><div className="road-nav-dot" style={{ background: 'var(--text-4)' }}></div>Ideas</button>
             <div style={{ marginTop: '2rem', padding: '1rem', background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)' }}>
-              <div style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--text-3)', marginBottom: '6px' }}>LAST UPDATED</div>
+              <div style={{ fontFamily: 'var(--sans)', fontSize: '12.5px', color: 'var(--text-3)', marginBottom: '6px' }}>LAST UPDATED</div>
               <div style={{ fontSize: '14px', color: 'var(--text-2)', textTransform: 'capitalize' }}>{getLastUpdated()}</div>
-              <div style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--text-4)', marginTop: '4px' }}>v0.9.4 current</div>
+              <div style={{ fontFamily: 'var(--sans)', fontSize: '12.5px', color: 'var(--text-4)', marginTop: '4px' }}>v0.9.4 current</div>
             </div>
           </div>
 
@@ -294,16 +304,14 @@ export default function Roadmap() {
             )}
 
             {isLoading ? (
-              <div style={{ padding: '6rem 0' }}>
-                <Loader size="lg" />
-              </div>
+              <SkeletonCards count={4} height={92} label="Loading the roadmap" className="page-skeleton" />
             ) : (
               <>
                 {/* SHIPPED */}
                 {isVisible('shipped') && (
                   <div className="road-section anim-fade-up" id="shipped">
                     <div className="road-section-hdr">
-                      <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--green)', boxShadow: '0 0 8px rgba(16,185,129,0.5)' }}></div>
+                      <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--green)', boxShadow: '0 0 8px rgba(52, 211, 153,0.5)' }}></div>
                       <div className="road-section-title">Shipped</div><span className="tag green">Live</span>
                     </div>
                     {renderFeatures('shipped')}
@@ -347,12 +355,12 @@ export default function Roadmap() {
 
             {/* SUGGEST */}
             <form className="suggest-box anim-fade-up" onSubmit={handleSubmitSuggestion}>
-              <h3>💡 Suggest a feature</h3>
+              <h2>Suggest a feature</h2>
               <p>Missing something? Tell us what you'd like to see. We read every suggestion.</p>
               <div className="suggest-row">
                 <div>
-                  <label>Feature title</label>
-                  <input 
+                  <label htmlFor="rm-feature-title">Feature title</label>
+                  <input id="rm-feature-title" 
                     className="input" 
                     type="text" 
                     placeholder="e.g. Network drive support" 
@@ -362,8 +370,8 @@ export default function Roadmap() {
                   />
                 </div>
                 <div>
-                  <label>Category</label>
-                  <CustomSelect 
+                  <label htmlFor="rm-category">Category</label>
+                  <CustomSelect id="rm-category" 
                     name="category"
                     value={suggestionCategory}
                     onChange={(e) => setSuggestionCategory(e.target.value)}
@@ -374,8 +382,8 @@ export default function Roadmap() {
                 </div>
               </div>
               <div style={{ marginBottom: '12px' }}>
-                <label>Description</label>
-                <textarea 
+                <label htmlFor="rm-description">Description</label>
+                <textarea id="rm-description" 
                   className="input" 
                   rows="3" 
                   placeholder="Describe the feature and how you'd use it..." 
@@ -386,7 +394,7 @@ export default function Roadmap() {
                 ></textarea>
               </div>
               <button type="submit" disabled={isSubmitting} className="btn-primary btn-loader">
-                {isSubmitting ? <Loader size="sm" inline /> : 'Submit suggestion'}
+                {isSubmitting ? <><Loader size="sm" inline />Submit suggestion</> : 'Submit suggestion'}
               </button>
             </form>
           </div>
@@ -412,19 +420,19 @@ export default function Roadmap() {
             
             <form onSubmit={handleAdminSubmit}>
               <div className="form-group">
-                <label>Title</label>
-                <input className="input" required value={adminForm.title} onChange={e => setAdminForm({...adminForm, title: e.target.value})} />
+                <label htmlFor="rm-title">Title</label>
+                <input id="rm-title" className="input" required value={adminForm.title} onChange={e => setAdminForm({...adminForm, title: e.target.value})} />
               </div>
               
               <div className="form-group">
-                <label>Description</label>
-                <textarea className="input" rows="3" required value={adminForm.description} onChange={e => setAdminForm({...adminForm, description: e.target.value})}></textarea>
+                <label htmlFor="rm-admin-description">Description</label>
+                <textarea id="rm-admin-description" className="input" rows="3" required value={adminForm.description} onChange={e => setAdminForm({...adminForm, description: e.target.value})}></textarea>
               </div>
 
               <div className="form-row">
                 <div className="form-group">
-                  <label>Status</label>
-                  <CustomSelect 
+                  <label htmlFor="rm-status-2">Status</label>
+                  <CustomSelect id="rm-status-2" 
                     name="status"
                     value={adminForm.status}
                     onChange={(e) => setAdminForm({...adminForm, status: e.target.value})}
@@ -437,8 +445,8 @@ export default function Roadmap() {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Category</label>
-                  <CustomSelect 
+                  <label htmlFor="rm-category-2">Category</label>
+                  <CustomSelect id="rm-category-2" 
                     name="category"
                     value={adminForm.category}
                     onChange={(e) => setAdminForm({...adminForm, category: e.target.value})}
@@ -449,17 +457,17 @@ export default function Roadmap() {
 
               <div className="form-row">
                 <div className="form-group">
-                  <label>Progress %</label>
-                  <input type="number" className="input" min="0" max="100" value={adminForm.progress} onChange={e => setAdminForm({...adminForm, progress: e.target.value})} />
+                  <label htmlFor="rm-progress">Progress %</label>
+                  <input id="rm-progress" type="number" className="input" min="0" max="100" value={adminForm.progress} onChange={e => setAdminForm({...adminForm, progress: e.target.value})} />
                 </div>
                 <div className="form-group">
-                  <label>ETA Tag (e.g. Q3 2026)</label>
-                  <input type="text" className="input" value={adminForm.eta} onChange={e => setAdminForm({...adminForm, eta: e.target.value})} />
+                  <label htmlFor="rm-eta-tag-e-g-q3-2026">ETA Tag (e.g. Q3 2026)</label>
+                  <input id="rm-eta-tag-e-g-q3-2026" type="text" className="input" value={adminForm.eta} onChange={e => setAdminForm({...adminForm, eta: e.target.value})} />
                 </div>
               </div>
 
               <button type="submit" className="btn-primary btn-loader" disabled={isSubmitting} style={{ width: '100%', justifyContent: 'center', marginTop: '1rem' }}>
-                {isSubmitting ? <Loader size="sm" inline /> : (editingFeatureId ? 'Publish' : 'Add Feature')}
+                {isSubmitting ? <><Loader size="sm" inline />{editingFeatureId ? 'Publish' : 'Add Feature'}</> : (editingFeatureId ? 'Publish' : 'Add Feature')}
               </button>
             </form>
           </div>
@@ -489,7 +497,7 @@ export default function Roadmap() {
                       <span className="tag">{f.category}</span>
                     </div>
                     <p style={{ margin: '0 0 12px 0', fontSize: '14px', color: 'var(--text-2)' }}>{f.description}</p>
-                    <div style={{ fontSize: '12px', color: 'var(--text-4)', marginBottom: '16px' }}>
+                    <div style={{ fontSize: '12.5px', color: 'var(--text-4)', marginBottom: '16px' }}>
                       Suggested by: {f.author?.name || 'Unknown'} ({f.author?.email || 'Unknown'})
                     </div>
                     <div style={{ display: 'flex', gap: '8px' }}>

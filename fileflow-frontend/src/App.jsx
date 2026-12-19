@@ -40,13 +40,15 @@ function App() {
 
   // Intersection Observer for scroll animations globally
   useEffect(() => {
+    // Only hide reveal blocks once JS is running, so content never stays invisible.
+    document.documentElement.classList.add('js-reveal');
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
         }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.05, rootMargin: '0px 0px -24px 0px' });
 
     const mutationObserver = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {

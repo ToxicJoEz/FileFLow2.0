@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PageHead from '../components/PageHead';
 import { Search, FileText, Zap, Settings, Shield, BarChart, Award, ArrowLeft, Share, Link as LinkIcon, ArrowRight, Plus, Edit, Trash2, BookOpen, Activity, Terminal } from 'lucide-react';
 import { toast } from 'react-toastify';
 import ReactMarkdown from 'react-markdown';
@@ -9,7 +10,9 @@ import { subscribeNewsletter } from '../services/form.service';
 import { avatarUrl } from '../utils/avatarUrl';
 import BlogEditorModal from '../components/BlogEditorModal';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
-import Loader from '../components/Loader';
+import SkeletonCards from '../components/Skeleton';
+import PillTabs from '../components/PillTabs';
+import EmptyState from '../components/EmptyState';
 
 const getCategoryIcon = (cat, size = 48) => {
   switch (cat) {
@@ -174,35 +177,21 @@ export default function Blog() {
 
   return (
     <>
-      <section className="blog-hero section">
-        <div className="container relative">
-          {user?.role === 'admin' && (
-            <div className="absolute right-0 top-0 z-10">
-              <button className="btn-primary" onClick={openNewPost}><Plus size={16} /> New Post</button>
-            </div>
-          )}
-          <div className="section-label">Blog</div>
-          <h1 className="section-title">Tips, updates &<br /><span className="gold-text">deep dives.</span></h1>
-          <div className="blog-cats">
-            <button className={`cat-btn ${activeCat === 'all' ? 'active' : ''}`} onClick={() => setActiveCat('all')}>All</button>
-            {uniqueCategories.map(cat => (
-              <button 
-                key={cat} 
-                className={`cat-btn ${activeCat === cat ? 'active' : ''}`} 
-                onClick={() => setActiveCat(cat)}
-              >
-                {getCategoryLabel(cat)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
+      <div className="container">
+        <PageHead
+          kicker="Blog"
+          title="Tips, updates and deep dives."
+          lead="How people use FileFlow, what we're shipping and why."
+          aside={user?.role === 'admin' ? <button className="btn-primary" onClick={openNewPost}><Plus size={16} /> New Post</button> : null}
+        >
+          <PillTabs id="blog-topic" label="Filter posts by topic" value={activeCat} onChange={setActiveCat}
+            items={[{ key: 'all', label: 'All' }, ...uniqueCategories.map(cat => ({ key: cat, label: getCategoryLabel(cat) }))]} />
+        </PageHead>
+      </div>
 
       <div className="container" id="blog-content-start">
         {isLoading ? (
-          <div style={{ padding: '8rem 0' }}>
-            <Loader size="lg" />
-          </div>
+          <SkeletonCards count={4} columns={2} height={220} label="Loading posts" className="page-skeleton" />
         ) : (
           <>
             {/* LIST VIEW */}
@@ -241,7 +230,7 @@ export default function Blog() {
                         )}
                         <div>
                           <div className="text-[var(--text)] font-semibold font-display">{featuredPost.author?.name || 'FileFlow Team'}</div>
-                          <div className="text-[var(--gold)] text-xs font-mono">{featuredPost.author?.handle ? `@${featuredPost.author.handle}` : 'file-flow.com'}</div>
+                          <div className="text-[var(--gold)] text-[13px]">{featuredPost.author?.handle ? `@${featuredPost.author.handle}` : 'file-flow.com'}</div>
                         </div>
                       </div>
 
@@ -273,8 +262,8 @@ export default function Blog() {
                         
                         {user?.role === 'admin' && (
                           <div className="flex gap-2 admin-actions">
-                            <button className="btn-outline btn-small" onClick={(e) => handleEdit(e, post)}><Edit size={12} /> Edit</button>
-                            <button className="btn-outline btn-small tag-delete" onClick={(e) => handleDelete(e, post._id)}><Trash2 size={12} /> Delete</button>
+                            <button className="btn-outline btn-sm" onClick={(e) => handleEdit(e, post)}><Edit size={12} /> Edit</button>
+                            <button className="btn-outline btn-sm tag-delete" onClick={(e) => handleDelete(e, post._id)}><Trash2 size={12} /> Delete</button>
                           </div>
                         )}
                       </div>
@@ -282,9 +271,7 @@ export default function Blog() {
                   ))}
                   
                   {posts.length === 0 && (
-                    <div className="empty-state">
-                      No posts published yet.
-                    </div>
+                    <EmptyState icon={<BookOpen />} title="No posts yet">New posts about FileFlow will show up here.</EmptyState>
                   )}
                 </div>
               </div>
@@ -292,15 +279,15 @@ export default function Blog() {
             {/* Sidebar */}
             <div className="blog-sidebar">
               <div className="sidebar-box">
-                <h4>Newsletter</h4>
+                <h2>Newsletter</h2>
                 <p className="newsletter-desc">Get new posts in your inbox. No spam, ever.</p>
                 <form className="sidebar-input-row" onSubmit={handleNewsletterSubmit}>
-                  <input className="input newsletter-input" type="email" placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                  <button type="submit"><ArrowRight size={14} /></button>
+                  <input aria-label="Email for the newsletter" className="input newsletter-input" type="email" placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  <button type="submit" aria-label="Subscribe"><ArrowRight size={14} aria-hidden="true" /></button>
                 </form>
               </div>
               <div className="sidebar-box">
-                <h4>Popular posts</h4>
+                <h2>Popular posts</h2>
                 {popularPosts.map((pop, index) => (
                   <div className="pop-post" key={pop._id} onClick={() => showArticle(pop)}>
                     <span className="pop-num">0{index + 1}</span>
@@ -309,7 +296,7 @@ export default function Blog() {
                 ))}
               </div>
               <div className="sidebar-box">
-                <h4>Topics</h4>
+                <h2>Topics</h2>
                 <div className="tags-cloud">
                   {uniqueCategories.map(cat => (
                     <span 
@@ -381,11 +368,11 @@ export default function Blog() {
               
               <div className="blog-sidebar sticky top-24 anim-fade-in delay-100">
                 <div className="sidebar-box">
-                  <h4>Newsletter</h4>
+                  <h2>Newsletter</h2>
                   <p className="newsletter-desc">Get new posts in your inbox.</p>
                   <form className="sidebar-input-row" onSubmit={handleNewsletterSubmit}>
-                    <input className="input newsletter-input" type="email" placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                    <button type="submit"><ArrowRight size={14} /></button>
+                    <input aria-label="Email for the newsletter" className="input newsletter-input" type="email" placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                    <button type="submit" aria-label="Subscribe"><ArrowRight size={14} aria-hidden="true" /></button>
                   </form>
                 </div>
               </div>

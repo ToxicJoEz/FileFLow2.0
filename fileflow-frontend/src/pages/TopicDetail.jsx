@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { 
-  ArrowLeft, ArrowUp, MoreHorizontal, Trash, Edit2, Share2, 
-  ChevronRight, ShieldCheck, MessageSquare, Eye, Sparkles, Pin, PinOff
-} from 'lucide-react';
+import { ArrowLeft, ArrowUp, MoreHorizontal, Trash, Edit2, Share2, ChevronRight, ShieldCheck, MessageSquare, Eye, Sparkles, Pin, PinOff } from 'lucide-react';
 import { toast } from 'react-toastify';
 import ReactMarkdown from 'react-markdown';
 import { avatarUrl } from '../utils/avatarUrl';
@@ -11,6 +8,8 @@ import remarkGfm from 'remark-gfm';
 import * as communityService from '../services/community.service';
 import { useAuthStore } from '../store/useAuthStore';
 import Loader from '../components/Loader';
+import SkeletonCards from '../components/Skeleton';
+import EmptyState from '../components/EmptyState';
 import EditPostModal from '../components/EditPostModal';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
 import UserCardModal from '../components/UserCardModal';
@@ -171,7 +170,7 @@ export default function TopicDetail() {
   };
 
   if (loading) {
-    return <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Loader /></div>;
+    return <div className="container page-skeleton" style={{ paddingTop: 'calc(var(--nav-h) + 48px)' }}><SkeletonCards count={1} height={260} label="Loading the thread" /><div style={{ height: 14 }} /><SkeletonCards count={3} height={96} gap={10} label="" /></div>;
   }
   if (!topic) return null;
 
@@ -234,9 +233,9 @@ export default function TopicDetail() {
               <div className="topic-header-tags flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
                   <span className={`tag tag-${topic.category} capitalize`}>{categoryConfig[topic.category]?.name || topic.category}</span>
-                  {topic.isPinned && <span className="tag gold">📌 Pinned</span>}
+                  {topic.isPinned && <span className="tag gold"><Pin size={12} aria-hidden="true" /> Pinned</span>}
                 </div>
-                <button onClick={handleShare} className="btn-ghost btn-sm flex items-center gap-1.5 text-xs">
+                <button onClick={handleShare} className="btn-ghost btn-sm">
                   <Share2 size={13} /> Share
                 </button>
               </div>
@@ -268,8 +267,8 @@ export default function TopicDetail() {
                       onClick={() => setSelectedUser(topic.author)}
                     >
                       {topic.author?.name} 
-                      <span className="tag gold text-[10px]">Author</span>
-                      {topic.author?.role === 'admin' && <span className="tag green text-[10px]">Staff</span>}
+                      <span className="tag gold text-[12.5px]">Author</span>
+                      {topic.author?.role === 'admin' && <span className="tag green text-[12.5px]">Staff</span>}
                     </div>
                     <div className="reply-meta">Original Post · {new Date(topic.createdAt).toLocaleDateString()}</div>
                   </div>
@@ -297,7 +296,7 @@ export default function TopicDetail() {
               </h4>
 
               {replies.length === 0 ? (
-                <div className="empty-state">No replies yet. Be the first to join the conversation!</div>
+                <EmptyState icon={<MessageSquare />} title="No replies yet">Be the first to join the conversation!</EmptyState>
               ) : (
                 replies.map((reply) => (
                   <div className="reply-card relative" key={reply._id}>
@@ -325,15 +324,15 @@ export default function TopicDetail() {
                             onClick={() => setSelectedUser(reply.author)}
                           >
                             {reply.author?.name}
-                            {reply.author?._id === topic.author?._id && <span className="tag gold text-[10px]">Author</span>}
-                            {reply.author?.role === 'admin' && <span className="tag green text-[10px]">Staff</span>}
+                            {reply.author?._id === topic.author?._id && <span className="tag gold text-[12.5px]">Author</span>}
+                            {reply.author?.role === 'admin' && <span className="tag green text-[12.5px]">Staff</span>}
                           </div>
                           <div className="reply-meta">{new Date(reply.createdAt).toLocaleDateString()}</div>
                         </div>
                       </div>
 
                       <button 
-                        className={`vote-btn text-xs flex items-center gap-1.5 ${user && reply.upvotes.includes(user._id) ? 'voted' : ''}`} 
+                        className={`vote-btn text-[12.5px] flex items-center gap-1.5 ${user && reply.upvotes.includes(user._id) ? 'voted' : ''}`} 
                         onClick={(e) => handleVoteReply(e, reply._id)}
                       >
                         <ArrowUp size={13} /> {reply.upvoteCount || reply.upvotes.length}
@@ -393,11 +392,11 @@ export default function TopicDetail() {
                     </div>
                   )}
                   <div className="flex items-center justify-between">
-                    <div className="text-xs text-[var(--text-4)] font-mono">
-                      ⚡ Markdown enabled
+                    <div className="text-[12.5px] text-[var(--text-3)]">
+                      Markdown enabled
                     </div>
                     <button type="submit" className="btn-primary btn-sm" disabled={replying || !replyContent.trim()}>
-                      {replying ? <Loader size="sm" /> : 'Post reply'}
+                      {replying ? <><Loader size="sm" inline />Post reply</> : 'Post reply'}
                     </button>
                   </div>
                 </form>
@@ -414,7 +413,7 @@ export default function TopicDetail() {
           <div className="detail-sidebar">
             {/* Live Author Profile Widget */}
             <div className="author-card-widget">
-              <div className="text-xs uppercase font-mono text-[var(--text-3)]">Original Author</div>
+              <div className="text-[13px] font-semibold text-[var(--text-3)]">Original author</div>
               <div className="author-widget-header">
                 <div 
                   className="author-widget-av"
@@ -436,31 +435,31 @@ export default function TopicDetail() {
                   >
                     {topic.author?.name}
                   </div>
-                  <div className="text-xs text-[var(--text-3)] capitalize">{topic.author?.role || 'Member'}</div>
+                  <div className="text-[12.5px] text-[var(--text-3)] capitalize">{topic.author?.role || 'Member'}</div>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2 pt-2 border-t border-[var(--border)] text-xs text-[var(--text-3)]">
+              <div className="flex flex-col gap-2 pt-2 border-t border-[var(--border)] text-[12.5px] text-[var(--text-3)]">
                 <div className="flex items-center justify-between">
                   <span>Threads Created</span>
-                  <span className="text-[var(--text)] font-mono font-semibold">{topic.author?.threadsCount || 1}</span>
+                  <span className="text-[var(--text)] font-semibold tabular-nums">{topic.author?.threadsCount || 1}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span>Member Since</span>
-                  <span className="text-[var(--text)] font-mono">
+                  <span className="text-[var(--text)] tabular-nums">
                     {topic.author?.createdAt ? new Date(topic.author.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '2026'}
                   </span>
                 </div>
               </div>
 
-              <div className="text-xs text-[var(--text-3)] flex items-center gap-1.5 pt-1">
+              <div className="text-[12.5px] text-[var(--text-3)] flex items-center gap-1.5 pt-1">
                 <ShieldCheck size={14} className="text-[var(--gold)]" /> Verified Community Member
               </div>
             </div>
 
             {/* Live Thread Metrics Widget */}
             <div className="meta-stats-widget">
-              <div className="text-xs uppercase font-mono text-[var(--text-3)] mb-1">Thread Details</div>
+              <div className="text-[13px] font-semibold text-[var(--text-3)] mb-1">Thread details</div>
               <div className="meta-stat-row">
                 <span>Category</span>
                 <span className="meta-stat-val capitalize">{categoryConfig[topic.category]?.name || topic.category}</span>
@@ -484,7 +483,7 @@ export default function TopicDetail() {
             </div>
 
             {/* Share CTA */}
-            <button onClick={handleShare} className="btn-outline w-full justify-center text-xs">
+            <button onClick={handleShare} className="btn-outline w-full">
               <Share2 size={14} /> Copy Discussion Link
             </button>
           </div>

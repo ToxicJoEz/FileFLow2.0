@@ -14,7 +14,7 @@ export default function Privacy() {
       <section className="legal-hero section">
         <div className="container">
           <div className="section-label">Legal</div>
-          <h1 className="section-title">Privacy Policy</h1>
+          <h1 className="section-title page-title">Privacy Policy</h1>
           <p className="section-desc">We take your privacy seriously. FileFlow is designed from the ground up to keep your files on your machine — not ours.</p>
         </div>
       </section>
@@ -41,9 +41,9 @@ export default function Privacy() {
 
             <div className="legal-section" id="summary">
               <h2>TL;DR — The short version</h2>
-              <div className="hbox green"><p>✅ <strong>Your files never leave your computer.</strong> FileFlow runs search entirely on your Windows PC. We have zero access to your documents, filenames, or search queries.</p></div>
-              <div className="hbox gold"><p>📧 <strong>We only store your email, name, and plan status</strong> — the minimum needed to operate your account.</p></div>
-              <div className="hbox purple"><p>🚫 <strong>No advertising. No tracking. No data selling. Ever.</strong> FileFlow is a subscription product. Your data is not the product.</p></div>
+              <div className="hbox green"><p><strong>Your files never leave your computer.</strong> FileFlow runs search entirely on your Windows PC. We have zero access to your documents, filenames, or search queries.</p></div>
+              <div className="hbox gold"><p><strong>We only store your email, name, and plan status</strong> — the minimum needed to operate your account.</p></div>
+              <div className="hbox purple"><p><strong>No advertising. No tracking. No data selling. Ever.</strong> FileFlow is a subscription product. Your data is not the product.</p></div>
             </div>
 
             <div className="legal-section" id="who">
@@ -72,7 +72,7 @@ export default function Privacy() {
 
             <div className="legal-section" id="dont">
               <h2>3. What We Don't Collect</h2>
-              <div className="hbox green"><p>🚫 We do <strong>not</strong> collect, store, or have access to: your files, their contents, their filenames, their file paths, your search queries, or any text found in your documents. This data never leaves your machine.</p></div>
+              <div className="hbox green"><p>We do <strong>not</strong> collect, store, or have access to: your files, their contents, their filenames, their file paths, your search queries, or any text found in your documents. This data never leaves your machine.</p></div>
               <p>FileFlow's search engine runs entirely on your PC. No query is sent to our servers. No file content is uploaded. No per-document metadata is transmitted. Aggregate file-format counts and technical search settings are included in diagnostics. We also do not use cookies for tracking, run behavioural advertising, or share any personal data with advertisers.</p>
             </div>
 

@@ -73,54 +73,16 @@ export default function AdminUserActionModal({ user, actionType, onConfirm, onCa
 
   return createPortal(
     <div 
-      className={`fixed inset-0 z-[9999] modal-overlay flex items-center justify-center ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background: 'rgba(5, 2, 10, 0.75)',
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
-        padding: '1rem',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: '100vw',
-        height: '100vh',
-        zIndex: 99999
-      }}
+      className={`modal-overlay ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}
       onClick={handleClose}
     >
       <div 
-        className={`modal-content relative flex flex-col ${isClosing ? 'anim-slide-down' : 'anim-slide-up'}`}
-        style={{
-          width: '100%',
-          maxWidth: '440px',
-          background: 'rgba(28, 12, 56, 0.95)',
-          border: '1px solid var(--border-2)',
-          borderRadius: '20px',
-          padding: '24px',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.5)'
-        }}
+        className={`modal-content modal-content--sm flex flex-col ${isClosing ? 'anim-slide-down' : 'anim-slide-up'}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}
-        <button 
-          type="button" 
-          onClick={handleClose}
-          style={{
-            position: 'absolute',
-            top: '16px',
-            right: '16px',
-            background: 'none',
-            border: 'none',
-            color: 'var(--text-3)',
-            cursor: 'pointer'
-          }}
-        >
-          <X size={20} />
+        <button type="button" className="modal-close" onClick={handleClose} aria-label="Close">
+          <X size={18} />
         </button>
 
         {/* Icon & Title */}
@@ -129,7 +91,7 @@ export default function AdminUserActionModal({ user, actionType, onConfirm, onCa
             style={{
               width: '52px',
               height: '52px',
-              borderRadius: '16px',
+              borderRadius: '14px',
               background: isBanAction || isDeleteAction ? 'var(--red-dim)' : 'var(--purple-dim)',
               display: 'flex',
               alignItems: 'center',
@@ -140,11 +102,11 @@ export default function AdminUserActionModal({ user, actionType, onConfirm, onCa
             {getIcon()}
           </div>
           
-          <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text)', margin: '0 0 6px 0' }}>
+          <h3 className="modal-title" style={{ marginBottom: 6 }}>
             {getTitle()}
           </h3>
 
-          <p style={{ fontSize: '13px', color: 'var(--text-2)', margin: 0, lineHeight: 1.5 }}>
+          <p className="modal-sub">
             {getDescription()}
           </p>
         </div>
@@ -152,7 +114,7 @@ export default function AdminUserActionModal({ user, actionType, onConfirm, onCa
         {/* Ban Reason Input (Only for Ban action) */}
         {isBanAction && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '1.25rem' }}>
-            <label style={{ fontSize: '11px', color: 'var(--text-3)', fontFamily: 'var(--mono)', textTransform: 'uppercase' }}>
+            <label style={{ fontSize: '12.5px', color: 'var(--text-3)', fontFamily: 'var(--sans)', textTransform: 'uppercase' }}>
               Ban Reason (Shown to user)
             </label>
             <input 
@@ -184,8 +146,7 @@ export default function AdminUserActionModal({ user, actionType, onConfirm, onCa
         <div style={{ display: 'flex', gap: '10px', marginTop: '0.5rem' }}>
           <button 
             type="button" 
-            className="btn-outline" 
-            style={{ flex: 1, padding: '9px 16px', fontSize: '13px', justifyContent: 'center' }} 
+            className="btn-outline btn-sm" style={{ flex: 1 }} 
             onClick={handleClose}
           >
             Cancel

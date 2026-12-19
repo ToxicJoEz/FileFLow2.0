@@ -24,16 +24,16 @@ export default function ImageCropperModal({ imageSrc, onCropComplete, onCancel }
   };
 
   return createPortal(
-    <div className={`fixed inset-0 z-[200] modal-overlay flex items-center justify-center ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}>
-      <div className={`modal-content relative flex flex-col ${isClosing ? 'anim-slide-down' : 'anim-slide-up'}`} style={{ width: '400px', maxWidth: '90vw', padding: '0', overflow: 'hidden' }}>
+    <div className={`modal-overlay ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}>
+      <div className={`modal-content modal-content--sm flex flex-col ${isClosing ? 'anim-slide-down' : 'anim-slide-up'}`} style={{ padding: 0, overflow: 'hidden' }}>
         
         <div className="flex items-center justify-between p-4 border-b border-[var(--border)]">
           <div className="flex items-center gap-2">
             <Crop size={18} className="text-[var(--gold)]" />
-            <h3 className="text-sm font-semibold m-0">Crop your avatar</h3>
+            <h3 className="modal-title">Crop your avatar</h3>
           </div>
-          <button type="button" className="text-[var(--text-3)] hover:text-[var(--text)] transition-colors" onClick={handleClose}>
-            <X size={20} />
+          <button type="button" className="modal-close" onClick={handleClose} aria-label="Close">
+            <X size={18} />
           </button>
         </div>
 
@@ -53,7 +53,7 @@ export default function ImageCropperModal({ imageSrc, onCropComplete, onCancel }
 
         <div className="p-4 bg-[var(--bg-2)] flex flex-col gap-4">
           <div className="flex items-center gap-4">
-            <span className="text-xs font-mono text-[var(--text-3)]">Zoom</span>
+            <span className="text-[13px] font-semibold text-[var(--text-3)]">Zoom</span>
             <input 
               type="range" 
               value={zoom}

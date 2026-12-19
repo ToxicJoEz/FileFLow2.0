@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import PageHead, { HeadFact } from '../components/PageHead';
+import { Map, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { subscribeNewsletter } from '../services/form.service';
@@ -30,25 +32,27 @@ export default function Changelog() {
 
   return (
     <>
-      <section className="cl-hero section">
-        <div className="cl-orb"></div>
-        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
-          <div className="section-label">Changelog</div>
-          <h1 className="section-title">What's new<br /><span className="gold-text">in FileFlow.</span></h1>
-          <p className="section-desc">Every release, every fix, every improvement — documented here.</p>
-          <div style={{ marginTop: '1.5rem', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <Link to="/roadmap" className="btn-ghost" style={{ fontSize: '13px', padding: '8px 16px' }}>📋 View roadmap</Link>
-            <Link to="/beta" className="btn-primary" style={{ fontSize: '13px', padding: '8px 16px' }}>Download v0.9.4</Link>
-          </div>
-        </div>
-      </section>
+      <div className="container">
+        <PageHead
+          kicker="Changelog"
+          title="What's new in FileFlow."
+          lead="Every release, every fix, every improvement, written down."
+          aside={(
+            <>
+              <HeadFact value="v0.9.4" label="Latest release" tone="gold" />
+              <HeadFact value="Apr 20" label="Released 2026" />
+              <Link to="/roadmap" className="head-link"><Map size={16} aria-hidden="true" /> See what's next</Link>
+            </>
+          )}
+        />
+      </div>
 
       <div className="container">
         <div className="cl-layout">
           <div className="cl-sidebar">
             <div className="cl-label">Versions</div>
             <button onClick={() => handleScroll('v094')} className={`cl-link ${activeVersion === 'v094' ? 'cur' : ''}`} style={{ background: 'none', borderRight: 'none', borderTop: 'none', borderBottom: 'none', textAlign: 'left', width: '100%' }}>
-              <div className="cl-dot" style={{ background: 'var(--green)' }}></div>v0.9.4 <span className="tag green" style={{ fontSize: '9px', marginLeft: '4px' }}>latest</span>
+              <div className="cl-dot" style={{ background: 'var(--green)' }}></div>v0.9.4 <span className="tag green" style={{ fontSize: '12.5px', marginLeft: '4px' }}>latest</span>
             </button>
             <button onClick={() => handleScroll('v093')} className={`cl-link ${activeVersion === 'v093' ? 'cur' : ''}`} style={{ background: 'none', borderRight: 'none', borderTop: 'none', borderBottom: 'none', textAlign: 'left', width: '100%' }}>
               <div className="cl-dot" style={{ background: 'var(--text-3)' }}></div>v0.9.3
@@ -70,10 +74,10 @@ export default function Changelog() {
             </button>
             
             <div className="cl-sub">
-              <h4>🎉 Stay updated</h4>
+              <h2>Stay updated</h2>
               <p>Get release notes in your inbox.</p>
               <form className="cl-sub-row" onSubmit={handleSubscribe}>
-                <input 
+                <input aria-label="Email for release notes" 
                   className="input" 
                   type="email" 
                   placeholder="your@email.com" 
@@ -82,7 +86,7 @@ export default function Changelog() {
                   required 
                   disabled={isSubmitting}
                 />
-                <button type="submit" disabled={isSubmitting}>→</button>
+                <button type="submit" className="btn-primary" disabled={isSubmitting} aria-label="Subscribe"><ArrowRight aria-hidden="true" /></button>
               </form>
             </div>
           </div>
@@ -129,7 +133,7 @@ export default function Changelog() {
               <div className="cl-grp">
                 <div className="cl-grp-title new">New features</div>
                 <ul className="cl-items">
-                  <li><div className="cl-item-dot new"></div><span><strong>Achievement system</strong> — 40 achievements across search, file mastery, and community. Earn ranks from Beginner to Legend.</span></li>
+                  <li><div className="cl-item-dot new"></div><span><strong>Achievement system</strong> — 33 achievements across search, file mastery, and community. Earn ranks from Beginner to Legend.</span></li>
                   <li><div className="cl-item-dot new"></div><span><strong>User profile page</strong> — view your stats, achievements, and activity in your account.</span></li>
                   <li><div className="cl-item-dot new"></div><span><strong>.EPUB and .ODS support</strong> — search inside ebooks and OpenDocument spreadsheets.</span></li>
                 </ul>
@@ -157,7 +161,7 @@ export default function Changelog() {
               <div className="cl-grp">
                 <div className="cl-grp-title imp">Improvements</div>
                 <ul className="cl-items">
-                  <li><div className="cl-item-dot imp"></div><span>Regex engine switched to <code style={{ fontSize: '12px', fontFamily: 'var(--mono)', background: 'var(--bg-3)', padding: '1px 5px', borderRadius: '4px', color: 'var(--purple-3)' }}>regex</code> library — 30% faster, supports lookaheads and Unicode categories.</span></li>
+                  <li><div className="cl-item-dot imp"></div><span>Regex engine switched to <code style={{ fontSize: '12.5px', fontFamily: 'var(--sans)', background: 'var(--bg-3)', padding: '1px 5px', borderRadius: '4px', color: 'var(--purple-3)' }}>regex</code> library — 30% faster, supports lookaheads and Unicode categories.</span></li>
                   <li><div className="cl-item-dot imp"></div><span>App installer is now code-signed — no more Windows SmartScreen warning on fresh installs.</span></li>
                 </ul>
               </div>
@@ -170,7 +174,7 @@ export default function Changelog() {
               <div className="cl-grp">
                 <div className="cl-grp-title new">New features</div>
                 <ul className="cl-items">
-                  <li><div className="cl-item-dot new"></div><span><strong>Regex & Boolean search</strong> — use <code style={{ fontSize: '12px', fontFamily: 'var(--mono)', background: 'var(--bg-3)', padding: '1px 5px', borderRadius: '4px', color: 'var(--purple-3)' }}>/pattern/i</code> for regex or AND/OR/NOT for Boolean. <span className="pro">PRO</span></span></li>
+                  <li><div className="cl-item-dot new"></div><span><strong>Regex & Boolean search</strong> — use <code style={{ fontSize: '12.5px', fontFamily: 'var(--sans)', background: 'var(--bg-3)', padding: '1px 5px', borderRadius: '4px', color: 'var(--purple-3)' }}>/pattern/i</code> for regex or AND/OR/NOT for Boolean. <span className="pro">PRO</span></span></li>
                   <li><div className="cl-item-dot new"></div><span><strong>8 new file formats</strong> — EPUB, ODS, ODT, ODP, Pages, Numbers, Keynote, MSG.</span></li>
                   <li><div className="cl-item-dot new"></div><span><strong>Context snippet length control</strong> — choose 1, 2, or 3 lines of surrounding context in settings.</span></li>
                 </ul>

@@ -25,23 +25,24 @@ export default function Sidebar() {
   return (
     <>
       <aside className="app-sidebar">
-        <div className="sidebar-user" onClick={() => setShowUserCard(true)}>
-          <div 
+        <button type="button" className="sidebar-user" onClick={() => setShowUserCard(true)} aria-label={`Open your profile card, ${user?.name || 'User'}`}>
+          <span
+            aria-hidden="true"
             className="sidebar-av"
             style={{
               background: user?.hasAvatar ? `url(${avatarUrl(user._id, user.avatarVersion || 0)}) center/cover no-repeat` : (user?.accentColor || 'var(--purple)'),
-              color: user?.accentColor ? '#fff' : 'var(--bg)'
+              color: '#fff'
             }}
           >
             {!user?.hasAvatar && getInitials(user?.name)}
-          </div>
-          <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text)' }}>{user?.name || 'User'}</div>
-          <div style={{ marginTop: '4px' }}>
-            <span className="tag gold" style={{ fontSize: '10px' }}>
+          </span>
+          <span className="sidebar-user__name">{user?.name || 'User'}</span>
+          <span className="sidebar-user__role">
+            <span className="tag gold" style={{ fontSize: '12.5px' }}>
               {user?.role === 'admin' ? 'Admin' : (user?.plan === 'pro' ? 'Pro Plan' : 'Free Beta')}
             </span>
-          </div>
-        </div>
+          </span>
+        </button>
         
         <div className="snav-label" style={{ marginTop: '0.5rem' }}>Main</div>
         <NavLink to="/dashboard" end className={({ isActive }) => `snav-item ${isActive ? 'active' : ''}`}>
