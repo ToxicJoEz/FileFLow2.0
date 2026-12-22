@@ -1,0 +1,25 @@
+# Build output and installers (made by build_scripts)
+build/
+dist/
+main.build/
+main.dist/
+installer/
+ui/dist/
+ui/node_modules/
+
+# Local runs, caches and logs
+logs/
+*.log
+.pytest_cache/
+__pycache__/
+
+# Sample documents for trying the app by hand
+new-test-files/
+semantic-test-files/
+
+# Reading models for PDF to CAD (about 190 MB): kept beside the code, not in git
+engine/cad/ocr_models/*.onnx
+
+# The root ignores *.txt; these belong to the app
+!requirements.txt
+!engine/cad/drawing_words.txt

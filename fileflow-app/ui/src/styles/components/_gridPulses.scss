@@ -1,0 +1,43 @@
+.app-bg .grid-pulses {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.app-bg .grid-pulses > span {
+  position: absolute;
+  width: 41px;
+  height: 41px;
+  border: 1px solid #a878d5;
+  background: rgba(135, 53, 168, 0.0392156863);
+  box-shadow: 0 0 5px rgba(168, 120, 213, 0.5);
+  opacity: 0;
+  will-change: opacity;
+  animation: grid-cell-pulse 6s ease-in-out infinite;
+}
+.app-bg .grid-pulses > span:nth-child(5n) {
+  border-color: #d4b3ed;
+}
+.app-bg .grid-pulses > span:nth-child(11n) {
+  border-color: #d9b851;
+  background: rgba(247, 197, 30, 0.0196078431);
+}
+.app-bg .grid-pulses--paused > span {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-bg .grid-pulses > span {
+    animation: none;
+    opacity: 0.12;
+  }
+}
+
+/* Only opacity animates (the glow is a fixed shadow), so the pulses run on the GPU
+   and never repaint the page. Animating drop-shadow filters forced a repaint of every
+   pulsing cell on every frame, which stole time from page transitions. */
+@keyframes grid-cell-pulse {
+  0%, 25%, 100% { opacity: 0; }
+  48% { opacity: 0.6; }
+  65% { opacity: 0.18; }
+}

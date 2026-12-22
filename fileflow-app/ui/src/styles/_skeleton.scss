@@ -1,0 +1,68 @@
+/* Skeletons that match the real content (components/common/Skeleton.jsx).
+   The real markup is laid out underneath with its text hidden; .ui-skeleton__layer draws a shimmer bar
+   over each measured line of text, icon and picture. One sweep runs across every bar on screen. */
+:root {
+  --skel-base: rgba(255, 255, 255, .065);
+  --skel-shine: rgba(255, 255, 255, .13);
+}
+
+.ui-skeleton { position: relative; pointer-events: none; user-select: none; }
+.ui-skeleton__content { display: contents; }
+
+/* Hide the stand-in text but keep every box, border and gap. */
+.ui-skeleton__content :not([data-skel-keep]):not([data-skel-keep] *) {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none !important;
+  text-decoration-color: transparent !important;
+  caret-color: transparent;
+}
+.ui-skeleton__content :is(svg.lucide, img):not([data-skel-keep] *) { visibility: hidden; }
+.ui-skeleton__content [data-skel-block] > * { visibility: hidden; }
+.ui-skeleton__content [data-skel-block] { background-image: none !important; }
+
+/* Charts, bars and coloured marks keep their shape in one quiet tone. */
+.ui-skeleton__content svg:not(.lucide) { filter: grayscale(1); opacity: .28; }
+.ui-skeleton__content [style*="background"]:not([data-skel-keep] *) { background: var(--skel-base) !important; }
+.ui-skeleton__content :is(.ui-badge, .db-badge, .al-badge, .al-status, .home-conn, .db-dot, .al-dot, .al-swatch, .al-avatar, .db-tile__icon, .al-kpi__icon):not([data-skel-keep] *) { filter: grayscale(1); opacity: .55; }
+.ui-skeleton__content :is(.ui-button--gold):not([data-skel-keep] *) { filter: grayscale(1) brightness(.75); }
+.ui-skeleton__content :is(.home-start__progress span, .home-activity__bar span, .db-hbar span, .db-mode__bar span, .db-stack__part, .al-meter span, .al-bar span, .al-duration__bar span, .al-inline-bar span, .al-mode-row__bar span) {
+  background: var(--skel-shine) !important;
+}
+
+.ui-skeleton__layer { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+.ui-skeleton__layer i,
+.ui-skeleton-text,
+.ui-shimmer {
+  background-color: var(--skel-base);
+  background-image: linear-gradient(100deg, transparent 35%, var(--skel-shine) 50%, transparent 65%);
+  background-size: 200vw 100%;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  animation: ui-skel-sweep 1.5s linear infinite;
+}
+.ui-skeleton__layer i { position: absolute; display: block; }
+
+/* Plain placeholder block (one shimmer for every page): add .ui-shimmer and give it a size. */
+.ui-shimmer { display: block; border-radius: 14px; }
+/* Paper-white version for page placeholders inside documents (PDF Editor, Bulk Edit). */
+.ui-shimmer--paper { --skel-base: #f1eff5; --skel-shine: #ffffff; }
+
+/* Inline bar for a short run of text inside real content. */
+.ui-skeleton-text {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  border-radius: 6px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  user-select: none;
+}
+
+@keyframes ui-skel-sweep { from { background-position: 100vw 0; } to { background-position: -100vw 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-skeleton__layer i, .ui-skeleton-text, .ui-shimmer { animation: none; background-image: none; }
+}
+
+/* Short-lived copy of the shimmer bars that fades out over newly loaded content (Skeleton.jsx). */
+.ui-skeleton-ghost { position: fixed; z-index: 40; pointer-events: none; overflow: hidden; }
+.ui-skeleton-ghost .ui-skeleton__layer { animation-play-state: paused; }

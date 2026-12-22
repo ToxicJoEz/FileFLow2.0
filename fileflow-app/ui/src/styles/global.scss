@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import 'variables';
+@import 'base';
+@import 'components/pageHeading';
+@import 'motion';
+@import 'ui';
+@import 'components/appLayout';
+@import 'components/header';
+@import 'components/sidebar';
+@import 'components/topRibbon';
+@import 'components/floatingDock';
+@import 'components/imageCropper';
+@import 'components/networkOverlay';
+@import 'pages/home';
+@import 'pages/dashboard';
+@import 'components/aurora';
+@import 'pages/login';
+@import 'pages/profile';
+@import 'pages/settings';
+@import 'pages/notfound';
+@import 'pages/functions';
+@import 'pages/search';
+@import 'pages/pdfEditor';
+@import 'pages/bulkEdit';
+@import 'pages/pdfCad';
+@import 'pages/adminLogs';
+@import 'components/matrixBackground';
+@import 'components/gridPulses';
+@import 'components/appBackground';
+@import 'components/dashboardStatistics';
+@import 'components/errorBoundary';
+
+
+/* Shared motion and custom-control geometry. No transitions on result-list layout. */
+.content-transition--page {flex:1;min-height:100%;width:100%;display:flex;flex-direction:column;position:relative;}
+.content-transition--tool {position:absolute;inset:0;}
+.custom-select {min-width:0;}.custom-select>div{height:100%;min-height:34px;}.custom-select>div>button{min-height:34px;padding-top:8px;padding-bottom:8px;font-size: 13px;}
+.custom-select[aria-disabled=true]{opacity:.5;}
+button,a,input,textarea {transition-property:background-color,border-color,color,box-shadow;transition-duration:.15s;transition-timing-function: var(--ui-ease);}
+@media(prefers-reduced-motion:reduce){.content-transition{animation:none!important;}button,a,input,textarea{transition-duration:0ms;}}
+@import 'skeleton';
+@import 'frame';

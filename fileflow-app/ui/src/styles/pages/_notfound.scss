@@ -1,0 +1,28 @@
+.not-found {
+  background-color: var(--bg-app);
+  color: var(--text-secondary);
+  padding-left: 24px;
+  padding-right: 24px;
+  text-align: center;
+  user-select: none;
+}.not-found__icon-wrapper {
+  border-radius: 18px;
+  background-color: var(--bg-card);
+  color: var(--gold-base);
+  margin-bottom: 24px;
+  box-shadow: none;
+  background: transparent;
+  border: 0;
+}
+
+/* ── Unified app look (2026-11-15) ── */
+.not-found { padding: 24px 16px; }
+.not-found .not-found__card { width: 100%; max-width: 440px; padding: 34px 30px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.not-found .not-found__icon-wrapper {
+  width: 56px; height: 56px; border-radius: 14px; margin: 0 0 16px; display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(250, 204, 21, .1); border: 1px solid rgba(250, 204, 21, .25); color: var(--gold-base);
+}
+.not-found__code { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; letter-spacing: .14em; color: var(--ui-text-3); }
+.not-found__title { margin: 0 0 8px; font-size: 22px; font-weight: 700; color: var(--text-primary); }
+.not-found__text { margin: 0 0 22px; font-size: 14px; line-height: 1.55; color: var(--ui-text-2); }
+.not-found__actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }

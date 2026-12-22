@@ -1,0 +1,68 @@
+/* Settings page. Buttons, icon buttons and choice rows use the shared kit (ui-button, ui-icon-button, PillTabs). */
+.settings {
+  font-family: var(--font-sans);
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 24px;
+  width: 100%; max-width: 1440px; margin: 0 auto; padding: var(--page-top) var(--page-gutter);
+}
+.settings .page-heading { margin-bottom: 6px; }
+.settings__lead { grid-column: 1 / -1; margin: 0 0 22px; color: var(--ui-text-3); font-size: 14px; }
+.settings__tabs { display: flex; flex-direction: column; align-items: stretch; gap: 7px; position: sticky; top: 24px; align-self: start; }
+.settings .settings__tabs .ui-pills { background: var(--ui-panel); border-color: var(--ui-line); border-radius: 14px; padding: 6px; }
+.settings__content { padding-bottom: 48px; display: flex; flex-direction: column; min-width: 0; gap: 22px; }
+
+.settings__card { scroll-margin-top: 6rem; border-radius: var(--ui-radius); background: var(--ui-panel); border: 1px solid var(--ui-line); }
+.settings__card-header { padding: 18px 22px; border-bottom: 1px solid var(--ui-line); background: transparent; }
+.settings__card-title { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 16.5px; font-weight: 700; color: var(--text-primary); }
+.settings__card-icon { color: var(--gold-base); }
+.settings__card-body { display: flex; flex-direction: column; padding: 0; }
+.settings__card-body > * + *, .settings__card-footer-options > * + * { border-top: 1px solid var(--ui-line); }
+.settings__card-footer-options { display: flex; flex-direction: column; border-top: 1px solid var(--ui-line); background: rgba(0, 0, 0, .1); }
+.settings__row { padding: 16px 22px; gap: 16px; }
+.settings__row-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.settings__row-desc { max-width: 760px; margin-top: 3px; font-size: 13px; line-height: 1.6; color: var(--ui-text-3); }
+
+/* Switch */
+.settings__toggle { flex: none; width: 36px; height: 20px; padding: 2px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); justify-content: flex-start; cursor: pointer; transition: background-color .22s var(--ui-ease); }
+.settings__toggle-knob { width: 16px; height: 16px; border-radius: 999px; background: var(--text-primary); transition: transform .22s var(--ui-ease); }
+.settings__toggle--active { justify-content: flex-end; background: var(--gold-base); }
+.settings__toggle--active .settings__toggle-knob { background: #261c30; }
+.settings__toggle:focus-visible { outline: 2px solid var(--gold-base); outline-offset: 2px; }
+
+/* Folders */
+.settings__vault-item { padding: 14px 22px; transition: background-color .22s var(--ui-ease); }
+.settings__vault-item:hover { background: rgba(255, 255, 255, .02); }
+.settings__vault-info { gap: 14px; min-width: 0; padding-right: 16px; }
+.settings__vault-icon { width: 38px; height: 38px; border-radius: 10px; color: var(--ui-violet); background: rgba(183, 156, 255, .12); border: 1px solid rgba(183, 156, 255, .28); }
+.settings__vault-text { min-width: 0; }
+.settings__vault-path { font-family: var(--font-mono); font-size: 13.5px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.settings__vault-meta { margin-top: 2px; font-size: 12.5px; color: var(--ui-text-3); }
+.settings__vault-actions { gap: 8px; }
+.settings__vault-tag { padding: 2px 10px; border: 1px solid; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+.settings__vault-tag--active { background: rgba(52, 211, 153, .1); color: var(--ui-green); border-color: rgba(52, 211, 153, .3); }
+.settings__vault-tag--deep { background: rgba(96, 165, 250, .1); color: var(--ui-blue); border-color: rgba(96, 165, 250, .3); }
+.settings__vault-tag--realtime { background: rgba(248, 113, 113, .1); color: var(--ui-red); border-color: rgba(248, 113, 113, .3); }
+
+/* Shortcuts */
+.settings__hotkey { gap: 8px; }
+.settings__kbd, .settings__kbd-static { font-family: var(--font-mono); font-size: 13px; }
+.settings__kbd-static { padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, .05); border: 1px solid var(--ui-line); color: var(--ui-text-3); }
+.settings__kbd-hint { font-size: 12.5px; font-weight: 400; color: var(--ui-text-3); }
+
+/* Account */
+.settings__profile-row { padding: 18px 22px; }
+.settings__profile-info { gap: 14px; }
+.settings__avatar { width: 44px; height: 44px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .1); background: #332a38; }
+.settings__avatar-img { object-fit: cover; }
+.settings__avatar-fallback { background: linear-gradient(135deg, rgba(135, 53, 168, .75), rgba(71, 43, 120, .85)); font-size: 14px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; }
+.settings__profile-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.settings__profile-email { font-size: 13px; color: var(--ui-text-3); }
+
+.settings__select { width: auto; min-height: 34px; padding: 0 10px; font-size: 13px; }
+.settings .text-sm { font-size: 13.5px; }
+
+@media (max-width: 1000px) { .settings { grid-template-columns: 180px minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .settings { display: block; }
+  .settings__tabs { position: static; margin-bottom: 16px; }
+  .settings .settings__tabs .ui-pills--vertical { display: flex; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+}

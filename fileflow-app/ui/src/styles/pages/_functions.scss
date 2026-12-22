@@ -1,0 +1,50 @@
+.functions-page {
+  padding: 32px;
+  font-family: var(--font-sans);
+}
+.functions-page::selection {
+  background-color: rgba(135, 53, 168, 0.3);
+  color: var(--text-primary);
+}
+.functions-page *::selection {
+  background-color: rgba(135, 53, 168, 0.3);
+  color: var(--text-primary);
+}
+.function-card:hover {
+  border-color: rgba(135, 53, 168, 0.3);
+}
+.function-card {
+  border: 1px solid #382e3e;
+  border-radius: 18px;
+  background-color: rgba(28, 22, 46, 0.75);
+  backdrop-filter: none;
+  box-shadow: none;
+  transition: all .22s var(--ui-ease);
+  background: var(--bg-card);
+  border-color: var(--border-default);
+}@media (min-width: 1024px) {
+  .functions-page {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+
+.functions-workspace {--tool-control-radius:8px;}.functions-workspace button:not([role=switch]),.functions-workspace select,.functions-workspace input:not([type=checkbox]):not([type=radio]),.functions-workspace .function-card,.functions-workspace .search-header {border-radius:var(--tool-control-radius);}
+
+
+/* Tool switcher: same sliding pills as the rest of the app. */
+.functions-nav { display: flex; justify-content: center; padding: 20px 16px 8px; flex-shrink: 0; position: relative; z-index: 20; }
+.functions-nav .ui-pills { background: rgba(20, 14, 32, .7); }
+.functions-workspace .functions-nav .ui-pills__item { border: 0; box-shadow: none; padding: 0 16px; min-height: 36px; border-radius: 8px; }
+
+/* Tool pages share the dashboard's panels and type scale. */
+.functions-workspace .function-card { border-radius: var(--ui-radius); background: var(--ui-panel); border-color: var(--ui-line); }
+.functions-workspace .function-card h3 { font-size: 15px; font-weight: 700; }
+.functions-workspace .function-card h3 svg { color: var(--gold-base); }
+.functions-workspace .function-card label { font-size: 13px; font-weight: 600; color: var(--ui-text-2); }
+.functions-workspace .function-card .text-xs { font-size: 12.5px; }
+.functions-workspace .function-card input:not([type=checkbox]):not([type=radio]) { border-radius: var(--ui-radius-control); border-color: var(--ui-line-strong); }
+.functions-workspace .function-card input:focus { border-color: var(--gold-base); box-shadow: 0 0 0 3px rgba(247,197,30,.14); }
+.tool-preview-note { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; font-size: 13.5px; color: var(--ui-text-2); background: rgba(247,197,30,.07); border: 1px solid rgba(247,197,30,.22); }
+.tool-preview-note svg { color: var(--gold-base); flex: none; }

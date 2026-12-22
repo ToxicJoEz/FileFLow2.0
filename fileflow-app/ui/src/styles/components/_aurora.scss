@@ -1,0 +1,113 @@
+/* Shared splash/login backdrop. Only transform is animated;
+.aurora {
+  contain: strict;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(135deg, #1a0f2e 0%, #110a1d 45%, #170c24 100%);
+}
+
+.aurora__orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+.aurora__orb--violet {
+  width: 70vw; height: 70vw;
+  left: -22vw; top: -26vw;
+  background: radial-gradient(circle, rgba(106, 46, 163, 0.55) 0%, rgba(106, 46, 163, 0.18) 38%, transparent 68%);
+  animation: aurora-drift-a 26s ease-in-out infinite;
+}
+.aurora__orb--plum {
+  width: 64vw; height: 64vw;
+  right: -24vw; bottom: -28vw;
+  background: radial-gradient(circle, rgba(70, 36, 140, 0.6) 0%, rgba(70, 36, 140, 0.2) 38%, transparent 68%);
+  animation: aurora-drift-b 32s ease-in-out infinite;
+}
+.aurora__orb--gold {
+  width: 36vw; height: 36vw;
+  right: 12vw; top: -16vw;
+  background: radial-gradient(circle, rgba(184, 134, 11, 0.16) 0%, transparent 65%);
+  animation: aurora-drift-c 22s ease-in-out infinite;
+}
+
+.aurora__mesh {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(190, 160, 236, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(190, 160, 236, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 30%, transparent 85%);
+}
+
+@keyframes aurora-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(8vw, 6vw, 0) scale(1.1); }
+}
+@keyframes aurora-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-7vw, -5vw, 0) scale(1.06); }
+}
+@keyframes aurora-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-6vw, 5vw, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora__orb { animation: none; }
+}
+
+/* ---------- Startup splash ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.splash__mark {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+}
+
+.splash__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: splash-spin 1.3s linear infinite;
+  circle { fill: none; stroke-width: 3; stroke-linecap: round; }
+}
+.splash__track { stroke: rgba(190, 160, 236, 0.12); }
+.splash__arc { stroke: url(#splash-gradient); stroke-dasharray: 85 400; }
+
+/* Soft glowing centre that slowly breathes inside the ring. */
+.splash__core {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe85e 0%, rgba(247, 197, 30, 0.35) 45%, transparent 72%);
+  animation: splash-breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes splash-spin { to { transform: rotate(360deg); } }
+@keyframes splash-breathe {
+  0%, 100% { transform: scale(0.8); opacity: 0.7; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash__ring, .splash__core { animation: none; }
+}
+.app-screen { min-height: 100vh; width: 100%; }
+.splash { overflow: hidden; }

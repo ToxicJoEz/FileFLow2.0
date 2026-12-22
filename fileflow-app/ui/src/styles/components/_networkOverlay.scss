@@ -1,0 +1,71 @@
+.network-overlay__backdrop {
+  background-color: var(--bg-overlay);
+  backdrop-filter: none;
+}
+.network-overlay__modal {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: 18px;
+  box-shadow: none;
+}
+.network-overlay__decorator {
+  background-image: linear-gradient(to right, var(--status-error), #f97316, var(--status-error));
+  opacity: 0.8;
+}
+.network-overlay__content {
+  padding: 32px;
+}
+.network-overlay__icon-wrapper {
+  background-color: var(--bg-input);
+  border: 1px solid var(--status-error-dim);
+  border-radius: 999px;
+}
+.network-overlay__icon {
+  color: var(--status-error);
+}
+.network-overlay__title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.network-overlay__text {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.network-overlay__btn-check:hover {
+  background-color: var(--accent-hover);
+}
+.network-overlay__btn-close {
+  padding: 12px 0;
+  border-radius: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-default);
+  transition: all .22s var(--ui-ease);
+}
+.network-overlay__btn-close:hover {
+  background-color: var(--ui-raised-hover);
+  color: var(--text-primary);
+}
+.network-overlay__btn-check {
+  padding: 12px 0;
+  border-radius: 12px;
+  background-color: var(--accent-base);
+  box-shadow: none;
+  border: none;
+  transition: background-color .22s var(--ui-ease);
+  background: var(--gold-base);
+  color: #261c30;
+  border-color: transparent;
+  font-weight: 700;
+}
+.network-overlay__btn-check:hover:not(:disabled) {
+  background: var(--gold-hover);
+  color: #261c30;
+}
+.network-overlay__btn-check:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

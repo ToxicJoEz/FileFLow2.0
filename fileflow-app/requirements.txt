@@ -1,0 +1,30 @@
+# Runtime dependencies. Versions match the existing working Python 3.11 environment.
+pywebview==6.2.1
+keyring==25.7.0
+pypdfium2==5.15.2  # PDFs (Google PDFium). Apache-2.0/BSD-3-Clause, safe for a paid app. Replaces AGPL PyMuPDF.
+pypdf==6.17.0  # PDF Editor: reads and rewrites page contents to edit existing text/pictures/shapes. BSD-3-Clause.
+cryptography==50.0.1  # Lets pypdf open AES-encrypted PDFs that only restrict editing. Apache-2.0/BSD-3-Clause.
+python-docx==1.2.0
+python-calamine==0.8.2
+pyarrow==25.0.1
+python-pptx==1.0.2
+XlsxWriter==3.2.9
+regex==2026.9.10
+olefile==0.47  # Reads Word 97-2003 (.doc) and Outlook (.msg) files
+charset-normalizer==3.5.2  # Detects legacy text encodings (Windows-1256 Arabic, cp1252)
+openpyxl==3.1.5
+numpy==2.2.6  # Semantic ranking (matrix scoring of cached vectors)
+
+# PDF to CAD (engine/cad, from ReDraft). All MIT/BSD/Apache; no GPL/AGPL pieces.
+ezdxf==1.4.4  # Writes and previews the DXF files. MIT.
+pdfminer.six==20260107  # Reads the lines and text of drawn PDF pages. MIT.
+shapely==2.2.0  # Geometry clean-up. BSD-3-Clause.
+opencv-python-headless==4.10.0.84  # Traces scans and photos. Apache-2.0.
+onnxruntime-directml==1.24.4  # Runs the text-reading and tracing models, on the graphics card when there is one. MIT.
+rapidocr==3.10.0  # Reads text on scans and plotted lettering (models are bundled in engine/cad/ocr_models). Apache-2.0.
+scipy==1.17.1  # Image measurements for scans. BSD-3-Clause.
+scikit-image==0.26.0  # Line thinning for scans. BSD-3-Clause.
+pillow==12.2.0  # Pictures. MIT-CMU.
+
+# Packaging tool; installing requirements does not build an executable.
+pyinstaller==6.21.0

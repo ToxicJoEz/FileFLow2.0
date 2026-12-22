@@ -1,0 +1,104 @@
+.error-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  padding: 24px;
+
+  &--app {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #0b0713;
+  }
+
+  &__card {
+    max-width: 520px;
+    width: 100%;
+    padding: 28px;
+    border-radius: 14px;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    background: rgba(24, 18, 36, 0.92);
+    color: var(--text-secondary, #c9c2dc);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+
+    h2 {
+      margin: 0 0 8px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    font-weight: 800;
+    font-size: 20px;
+  }
+
+  &__message {
+    display: block;
+    max-height: 84px;
+    overflow: auto;
+    margin-bottom: 18px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fca5a5;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    button {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default, #2d2a3d);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary, #eee);
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+
+      &:hover { background: rgba(255, 255, 255, 0.08); }
+    }
+  }
+
+  & &__primary {
+    border-color: transparent;
+    background: #8735a8;
+    color: #fff;
+
+    &:hover { background: #8735a8; }
+  }
+}
+
+/* ── Unified app look (2026-11-15) ── */
+.error-boundary__card { border-radius: 18px; background: #1d1629; border-color: rgba(239, 68, 68, .28); }
+.error-boundary__card p { font-size: 13.5px; }
+.error-boundary__icon { border-radius: 14px; width: 44px; height: 44px; }
+.error-boundary__message { border-radius: 10px; font-size: 12.5px; }
+.error-boundary__actions button { height: 38px; border-radius: 10px; font-weight: 600; border-color: rgba(190, 160, 236, .26); background: rgba(255, 255, 255, .05); }
+.error-boundary .error-boundary__primary { background: var(--gold-base, #facc15); color: #1a1206; }
+.error-boundary .error-boundary__primary:hover { background: var(--gold-hover, #fde047); }

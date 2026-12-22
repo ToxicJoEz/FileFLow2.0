@@ -1,0 +1,48 @@
+/* Shared desktop theme tokens. */
+:root {
+  --palette-deep-purple: #472b78;
+  --palette-plum: #5d2785;
+  --palette-violet: #8735a8;
+  /* ==========================================================================
+     THEME VARIABLES (Dark Mode - Default)
+     ========================================================================== */
+  /* Core Backgrounds */
+  --bg-app: #000000;
+  --bg-sidebar: #211934;
+  --bg-card: #29203a;
+  --bg-card-hover: #382b4a;
+  --bg-input: #1b1629;
+  --bg-overlay: rgba(0, 0, 0, 0.6);
+  /* Borders */
+  --border-default: #493759;
+  --border-focus: #b99a49;
+  /* Text & Typography */
+  --text-primary: #f3f2ed;
+  --text-secondary: #d0c8d0;
+  --text-muted: #afa1b1;
+  --text-placeholder: #95869b;
+  --text-link: #b79cff;
+  --text-inverse: #000000;
+  /* Accent Purple */
+  --accent-base: #8735a8;
+  --accent-hover: #9a46b9;
+  --accent-light: #b5a5cf;
+  /* Accent Gold */
+  --gold-base: #f7c51e;
+  --gold-hover: #ffdf3e;
+  --gold-light: #ffe85e;
+  --gold-dim: #f7c51e14;
+  /* Status Colors */
+  --status-success: #10b981;
+  --status-success-dim: rgba(16, 185, 129, 0.1);
+  --status-error: #ef4444;
+  --status-error-dim: rgba(239, 68, 68, 0.1);
+  --status-warning: #f59e0b;
+  --status-info: #3b82f6;
+  /* Radii: only kept for Tailwind's rounded-lg / rounded-xl; new code uses the --ui-radius* tokens in _ui.scss */
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  /* Fonts */
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+}

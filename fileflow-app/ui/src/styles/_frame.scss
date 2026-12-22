@@ -1,0 +1,38 @@
+/* ── One page frame + solid cards (2026-11-15, round 3) ─────────────────────
+   Every main page (Home, Dashboard, Admin Logs, Settings, Profile) fills the window width
+   with the same side margins, and cards are solid so the background never shows through text. */
+.workspace-page {
+  /* Pages use the full window width, with a margin that grows a little on big screens. */
+  --page-max: none;
+  --page-gutter: clamp(24px, 3.4vw, 88px);
+  --page-top: 30px;
+}
+.workspace-page :is(.home-wrapper, .db-page, .al-page, .settings, .profile) {
+  width: 100%;
+  max-width: var(--page-max) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: var(--page-gutter) !important;
+  padding-right: var(--page-gutter) !important;
+  padding-top: var(--page-top) !important;
+  box-sizing: border-box;
+}
+.workspace-page .settings { grid-template-columns: 220px minmax(0, 1fr); column-gap: 24px; }
+@media (max-width: 1000px) { .workspace-page .settings { grid-template-columns: 180px minmax(0, 1fr); } }
+
+/* Solid surfaces. Same colours as before, just opaque. */
+:root {
+  --ui-panel: #261e35;
+  --ui-panel-hover: #30264a;
+}
+.db-page { --db-panel: #261e35; }
+.al-page, :root { --al-panel: #261e35; }
+/* The dashboard's top card keeps its see-through glow. */
+.db-page .db-hero {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(135, 53, 168, .38), transparent 55%),
+    radial-gradient(90% 120% at 100% 100%, rgba(247, 197, 30, .08), transparent 60%),
+    rgba(41, 32, 58, .82);
+}
+/* Accent switch: a short cross-fade instead of a cut */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; animation-timing-function: ease-out; }

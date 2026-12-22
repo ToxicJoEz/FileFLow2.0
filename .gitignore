@@ -13,3 +13,6 @@ fileflow-semantic/.venv/
 fileflow-semantic/model/
 **/__pycache__/
 *.sqlite3
+
+# ReDraft source and its drawings stay out of this repository
+ReDraft/

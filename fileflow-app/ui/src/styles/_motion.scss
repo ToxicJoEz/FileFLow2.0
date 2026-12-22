@@ -1,0 +1,12 @@
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Spinning loader icons (lucide Loader2 / RefreshCw). */
+.animate-spin { animation: spin .9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-spin { animation-duration: 2.4s; } }

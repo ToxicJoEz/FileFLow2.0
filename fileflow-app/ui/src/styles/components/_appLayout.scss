@@ -1,0 +1,140 @@
+.app-layout {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+.app-layout *::selection {
+  background-color: var(--accent-base);
+  color: var(--text-primary);
+}.nav-switcher__btn {
+  padding: 8px;
+  border-radius: 999px;
+  transition: all .22s var(--ui-ease);
+  color: var(--text-muted);
+  background-color: transparent;
+}
+.nav-switcher__btn:hover {
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, .1);
+}
+.nav-switcher__btn--active {
+  background-color: var(--accent-base);
+  color: var(--text-primary);
+}
+.nav-switcher__btn--active:hover {
+  background-color: var(--accent-base);
+}.workspace-page {
+  isolation: isolate;
+  /* A page fades up from 8px lower when it opens. Without this, those 8px stuck out below a
+     page that exactly fills the window and a scrollbar flashed for a moment on every page switch.
+     `clip` (not `hidden`) cuts the overflow without making a new scroll box. */
+  overflow-y: clip;
+}.nav-switcher:hover {
+  opacity: 1;
+}
+.nav-switcher:focus-within {
+  opacity: 1;
+}
+.workspace-scroll {
+  margin: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.nav-switcher {
+  background-color: var(--bg-card);
+  backdrop-filter: none;
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  box-shadow: none;
+  bottom: 25px;
+  right: 26px;
+  padding: 3px;
+  opacity: 0.75;
+  transform: scale(0.9);
+  transform-origin: bottom right;
+  background: var(--bg-input);
+  border-color: var(--border-default);
+}
+.background-picker select {
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  background: var(--bg-input);
+  border: 0;
+  border-radius: 6px;
+  padding: 7px;
+  cursor: pointer;
+  max-width: 120px;
+}
+@media (max-width: 767px) {
+  .workspace-scroll {
+    margin: 0;
+    border-radius: 0;
+  }
+}
+
+@keyframes float-glow-1 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  20% {
+    transform: translate(10%, 15%) scale(1.05);
+  }
+  40% {
+    transform: translate(25%, 5%) scale(0.95);
+  }
+  60% {
+    transform: translate(15%, 25%) scale(1.1);
+  }
+  80% {
+    transform: translate(-10%, 10%) scale(0.9);
+  }
+  100% {
+    transform: translate(-15%, -10%) scale(1);
+  }
+}
+
+@keyframes float-glow-2 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  20% {
+    transform: translate(-25%, -10%) scale(1.1);
+  }
+  40% {
+    transform: translate(-40%, 15%) scale(0.9);
+  }
+  60% {
+    transform: translate(-20%, 30%) scale(1.2);
+  }
+  80% {
+    transform: translate(15%, 5%) scale(0.85);
+  }
+  100% {
+    transform: translate(25%, -20%) scale(1.05);
+  }
+}
+
+@keyframes float-glow-3 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  20% {
+    transform: translate(30%, -30%) scale(1.15);
+  }
+  40% {
+    transform: translate(60%, 10%) scale(0.8);
+  }
+  60% {
+    transform: translate(40%, 40%) scale(1.25);
+  }
+  80% {
+    transform: translate(-10%, 20%) scale(0.9);
+  }
+  100% {
+    transform: translate(-25%, -15%) scale(1.1);
+  }
+}

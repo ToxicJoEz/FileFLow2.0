@@ -1,0 +1,79 @@
+/* The one shared app background (components/AppBackground.jsx): grid, pulsing squares and
+   slow glows, fixed behind the splash, the login screen and every signed-in page.
+   Every rule starts with .app-bg so the accent plugin themes it from the data-accent on
+   this element (theme-accents.postcss.js), not from <html>. Only opacity and transform animate. */
+
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg-app);
+  contain: strict;
+}
+
+.app-bg .app-bg__grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(165, 137, 199, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(165, 137, 199, 0.09) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.85;
+}
+
+.app-bg .app-bg__glows {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.app-bg .app-bg__glow {
+  position: absolute;
+  border-radius: 999px;
+  will-change: transform;
+}
+
+.app-bg .app-bg__glow--still {
+  top: -10%;
+  left: 20%;
+  width: 55rem;
+  height: 35rem;
+  background: radial-gradient(circle, rgba(135, 53, 168, 0.15) 0%, transparent 70%);
+}
+
+.app-bg .app-bg__glow--1 {
+  top: -10%;
+  left: 0%;
+  width: 70rem;
+  height: 50rem;
+  opacity: 0.6;
+  background: radial-gradient(circle, rgba(111, 57, 172, 0.32) 0%, transparent 70%);
+  animation: float-glow-1 29s ease-in-out infinite alternate;
+}
+
+.app-bg .app-bg__glow--2 {
+  top: 30%;
+  right: 0%;
+  width: 40rem;
+  height: 40rem;
+  opacity: 0.8;
+  background: radial-gradient(circle, rgba(88, 43, 145, 0.3) 0%, transparent 70%);
+  animation: float-glow-2 23s ease-in-out infinite alternate-reverse;
+}
+
+.app-bg .app-bg__glow--3 {
+  bottom: 5%;
+  left: 15%;
+  width: 25rem;
+  height: 25rem;
+  opacity: 0.9;
+  background: radial-gradient(circle, rgba(125, 63, 170, 0.26) 0%, transparent 70%);
+  animation: float-glow-3 17s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-bg .app-bg__glow { animation: none; }
+}
+
+/* The signed-in app sits straight on the shared background (the Matrix style brings its own). */
+.app-layout.app-layout--shared-bg { background-color: transparent; }
