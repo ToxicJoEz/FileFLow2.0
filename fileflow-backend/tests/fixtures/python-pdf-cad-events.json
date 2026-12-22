@@ -1,0 +1,76 @@
+{
+  "events": [
+    {
+      "eventId": "2ab93910-aafd-4e7a-894d-d6a08a36cb18",
+      "schemaVersion": 1,
+      "kind": "pdf_cad",
+      "startedAt": "2026-12-22T02:48:28.406943+00:00",
+      "status": "partial_failure",
+      "environment": {
+        "appVersion": "0.0.0",
+        "engineVersion": "1.0.0",
+        "pythonVersion": "3.11.9",
+        "os": "windows",
+        "osRelease": "10",
+        "parsers": {
+          "pypdfium2": "5.15.2",
+          "python-docx": "1.2.0",
+          "python-calamine": "0.8.2",
+          "pyarrow": "25.0.1",
+          "python-pptx": "1.0.2",
+          "regex": "2026.9.10",
+          "XlsxWriter": "3.2.9"
+        }
+      },
+      "config": {
+        "outputMode": "folder",
+        "colours": "black",
+        "cadScale": "paper",
+        "cadOptions": [
+          "plottedLettering",
+          "readScans"
+        ],
+        "keepFolders": true
+      },
+      "metrics": {
+        "filesDiscovered": 2,
+        "filesProcessed": 2,
+        "filesFailed": 1,
+        "filesPartial": 0,
+        "filesPending": 0,
+        "filesWritten": 1,
+        "imageFiles": 0,
+        "pagesIn": 2,
+        "pagesOut": 2,
+        "pagesFailed": 0,
+        "pagesScanned": 0,
+        "textsOut": 2,
+        "shapesOut": 0,
+        "unsureWords": 0,
+        "workerCount": 2,
+        "processingMs": 200,
+        "durationMs": 3005.485
+      },
+      "formats": [
+        {
+          "format": "pdf",
+          "processed": 2,
+          "failed": 1,
+          "matched": 1,
+          "passages": 0,
+          "processingMs": 200
+        }
+      ],
+      "errors": [
+        {
+          "code": "FILE_MISSING",
+          "stage": "convert",
+          "format": "pdf",
+          "exception": "FileNotFoundError",
+          "count": 1
+        }
+      ],
+      "finishedAt": "2026-12-22T02:48:29.910077+00:00"
+    }
+  ]
+}

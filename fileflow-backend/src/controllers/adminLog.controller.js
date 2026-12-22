@@ -4,7 +4,7 @@ import { z } from 'zod';
 import User from '../models/User.js';
 import AccountSearchStats from '../models/AccountSearchStats.js';
 import AccountEditStats from '../models/AccountEditStats.js';
-import { editIncrementsFor, isEditEvent } from '../services/editStatistics.js';
+import { cadIncrementsFor, editIncrementsFor, isCadEvent, isEditEvent } from '../services/editStatistics.js';
 import SearchStatsReceipt from '../models/SearchStatsReceipt.js';
 import { incrementsFor } from '../services/searchStatistics.js';
 import AdminLog from '../models/AdminLog.js';
@@ -29,8 +29,8 @@ export const ingestLogs = catchAsync(async(req,res)=>{
   // Network/database work stays in the desktop's background uploader.
   await mongoose.connection.transaction(async session => {
     await AdminLog.bulkWrite(writes, {ordered: true, session});
-    // Search totals and PDF editing totals are kept in separate documents.
-    const counted = distinct.filter(event => event.kind === 'search' || isEditEvent(event));
+    // Search totals and PDF editing totals are kept in separate documents (conversions in the editing one, own section).
+    const counted = distinct.filter(event => event.kind === 'search' || isEditEvent(event) || isCadEvent(event));
     if (!counted.length) return;
     const result = await SearchStatsReceipt.bulkWrite(counted.map(event => ({updateOne: {
       filter: {_id: `${req.user._id}:${event.eventId}`},
@@ -40,15 +40,17 @@ export const ingestLogs = catchAsync(async(req,res)=>{
     const latest = list => new Date(Math.max(...list.map(event => Date.parse(event.startedAt))));
     const searches = added.filter(event => event.kind === 'search');
     const edits = added.filter(isEditEvent);
+    const conversions = added.filter(isCadEvent);
     if (searches.length) await AccountSearchStats.updateOne({_id: req.user._id}, {
       $inc: incrementsFor(searches),
       $min: {trackingSince: receivedAt},
       $max: {lastReceivedAt: receivedAt, lastSearchAt: latest(searches)},
     }, {upsert: true, session});
-    if (edits.length) await AccountEditStats.updateOne({_id: req.user._id}, {
-      $inc: editIncrementsFor(edits),
+    if (edits.length || conversions.length) await AccountEditStats.updateOne({_id: req.user._id}, {
+      $inc: {...editIncrementsFor(edits), ...cadIncrementsFor(conversions)},
       $min: {trackingSince: receivedAt},
-      $max: {lastReceivedAt: receivedAt, lastEditAt: latest(edits)},
+      $max: {lastReceivedAt: receivedAt, ...(edits.length ? {lastEditAt: latest(edits)} : {}),
+        ...(conversions.length ? {lastConvertAt: latest(conversions)} : {})},
     }, {upsert: true, session});
   }, {writeConcern: {w: 'majority', j: true, wtimeout: 10000}});
   res.status(200).json({success:true,accepted:[...new Set(events.map(event=>event.eventId))]});
@@ -65,19 +67,21 @@ const fields={
   os:'environment.os',osRelease:'environment.osRelease',
   bulkRun:'config.bulkRun',editType:'config.editTypes',ruleType:'config.ruleTypes',stepType:'config.stepTypes',
   overlap:'config.overlap',usedPattern:'config.usedPattern',
+  outputMode:'config.outputMode',colours:'config.colours',cadScale:'config.cadScale',cadOption:'config.cadOptions',
 };
 const ranges={DurationMs:'metrics.durationMs',Files:'metrics.filesProcessed',Keywords:'config.keywordCount'};
 const sortOrders={newest:{receivedAt:-1,_id:-1},oldest:{receivedAt:1,_id:1},slowest:{'metrics.durationMs':-1,_id:-1},
   fastest:{'metrics.durationMs':1,_id:1},most_files:{'metrics.filesProcessed':-1,_id:-1},
   most_failures:{'metrics.filesFailed':-1,_id:-1},most_results:{'metrics.passages':-1,_id:-1},
-  most_changes:{'metrics.itemsChanged':-1,'metrics.matches':-1,_id:-1}};
+  most_changes:{'metrics.itemsChanged':-1,'metrics.matches':-1,_id:-1},
+  most_pages:{'metrics.pagesOut':-1,'metrics.pagesIn':-1,_id:-1}};
 const changed=[{'metrics.filesChanged':{$gt:0}},{'metrics.itemsChanged':{$gt:0}},{'metrics.itemsAdded':{$gt:0}}];
 
 // Every value is validated against a closed schema first, so no input becomes an operator.
 export function buildFilter(query){
   const input=filterSchema.parse(query);
   const and=[{expiresAt:{$gt:new Date()}}];
-  // Search records and PDF editing records are separate views of the page.
+  // Search records, PDF editing records and PDF to CAD records are separate views of the page.
   if(input.area)and.push({kind:{$in:areas[input.area]}});
   for(const [key,path] of Object.entries(fields)){
     if(input[key]===undefined)continue;
@@ -91,6 +95,7 @@ export function buildFilter(query){
   if(input.hasErrors!==undefined)and.push(input.hasErrors?{'issues.0':{$exists:true}}:{'issues.0':{$exists:false}});
   if(input.hasMatches!==undefined)and.push(input.hasMatches?{'metrics.filesMatched':{$gt:0}}:{'metrics.filesMatched':{$not:{$gt:0}}});
   if(input.hasChanges!==undefined)and.push(input.hasChanges?{$or:changed}:{$nor:changed});
+  if(input.hasScans!==undefined)and.push(input.hasScans?{'metrics.pagesScanned':{$gt:0}}:{'metrics.pagesScanned':{$not:{$gt:0}}});
   if(input.usedCache!==undefined)and.push(input.usedCache?{'metrics.cacheHits':{$gt:0}}:{'metrics.cacheHits':{$not:{$gt:0}}});
   if(input.from||input.to){
     const received={};
@@ -119,11 +124,15 @@ export function summarize(records){
   const pdf={edits:0,single:0,runs:0,checks:0,files:0,filesChanged:0,filesWritten:0,filesFailed:0,pages:0,pagesChanged:0,matches:0,
     itemsAdded:0,itemsChanged:0,overlaps:0,itemsFitted:0,itemsSkipped:0,editTypes:{},ruleTypes:{},stepTypes:{}};
   const saveTimes=[],runTimes=[],fileTimes=[];
+  // PDF to CAD: runs, files and pages converted, scanned pages, what the DXF files hold, and the settings used.
+  const cad={runs:0,files:0,filesFailed:0,filesPartial:0,filesWritten:0,imageFiles:0,pages:0,dxfs:0,pagesFailed:0,pagesScanned:0,
+    texts:0,shapes:0,unsure:0,colours:{},scales:{},options:{},outputModes:{}};
+  const cadTimes=[],pageTimes=[];
   for(const event of records){
     counts[event.status]=(counts[event.status]||0)+1;
     kinds[event.kind]=(kinds[event.kind]||0)+1;
     const day=new Date(event.receivedAt||event.startedAt).toISOString().slice(0,10);
-    const daily=days.get(day)||{day,events:0,failures:0,searches:0,edits:0};
+    const daily=days.get(day)||{day,events:0,failures:0,searches:0,edits:0,conversions:0};
     daily.events++;if(['failed','partial_failure','interrupted'].includes(event.status))daily.failures++;
     if(event.kind==='search')daily.searches++;
     if(isEditEvent(event)){
@@ -142,6 +151,17 @@ export function summarize(records){
         if(event.kind==='pdf_edit')saveTimes.push(m.durationMs);
         else{runTimes.push(m.durationMs);if(m.filesProcessed)fileTimes.push(m.durationMs/m.filesProcessed);}
       }
+    }
+    if(isCadEvent(event)){
+      daily.conversions++;cad.runs++;
+      const m=event.metrics,c=event.config;
+      for(const [key,field] of [['files','filesProcessed'],['filesFailed','filesFailed'],['filesPartial','filesPartial'],['filesWritten','filesWritten'],
+        ['imageFiles','imageFiles'],['pages','pagesIn'],['dxfs','pagesOut'],['pagesFailed','pagesFailed'],['pagesScanned','pagesScanned'],
+        ['texts','textsOut'],['shapes','shapesOut'],['unsure','unsureWords']])cad[key]+=m[field]||0;
+      for(const [field,value] of [['colours',c.colours],['scales',c.cadScale],['outputModes',c.outputMode]])
+        if(value)cad[field][value]=(cad[field][value]||0)+1;
+      for(const option of c.cadOptions||[])cad.options[option]=(cad.options[option]||0)+1;
+      if(event.status!=='interrupted'){cadTimes.push(m.durationMs);if(m.pagesOut)pageTimes.push(m.durationMs/m.pagesOut);}
     }
     days.set(day,daily);
     if(event.kind==='search'){
@@ -201,6 +221,7 @@ export function summarize(records){
     semantic:{...semanticTotals,medianModelLoadMs:median(modelLoad),medianPrepareMs:median(prepare),medianFirstResultMs:median(firstResult),
       runtimes:[...runtimes.values()].map(timing).sort((a,b)=>b.searches-a.searches)},
     pdf:{...pdf,medianSaveMs:median(saveTimes),p95SaveMs:p95(saveTimes),medianRunMs:median(runTimes),p95RunMs:p95(runTimes),medianPerFileMs:median(fileTimes)},
+    cad:{...cad,medianRunMs:median(cadTimes),p95RunMs:p95(cadTimes),medianPerPageMs:median(pageTimes)},
     topErrors:[...issues.values()].sort((a,b)=>b.count-a.count).slice(0,20).map(({actors,...entry})=>({...entry,affectedUsers:actors.size})),
     versions:[...versions.values()].map(timing).sort((a,b)=>b.events-a.events),modes:[...modes.values()].map(timing),formats:[...formats.values()].sort((a,b)=>b.processed-a.processed)};
 }

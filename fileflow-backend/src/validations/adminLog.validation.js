@@ -1,17 +1,22 @@
 import { z } from 'zod';
 
 export const formats = 'pdf txt docx doc rtf xlsx xls xlsm xlsb ods csv pptx epub eml msg zip json xml html htm md css py js jsx ts tsx java c cpp cs go rs php rb sh other'.split(' ');
-export const codes = 'PERMISSION_DENIED FILE_MISSING DOCUMENT_ENCRYPTED DOCUMENT_CORRUPT UNSUPPORTED_FORMAT ENCODING_ERROR MEMORY_EXHAUSTED WORKER_CRASH PARSER_FAILURE SEARCH_FAILURE PREVIEW_FAILURE EXPORT_FAILURE INTERRUPTED SEMANTIC_NOT_INSTALLED SEMANTIC_TIMEOUT SEMANTIC_WORKER_FAILED INVALID_INPUT EDIT_FAILURE SAVE_FAILURE FONT_MISSING'.split(' ');
-export const kinds = ['search', 'preview', 'export', 'pdf_edit', 'pdf_bulk'];
-// Search (search, preview, export) and PDF editing (pdf_edit = one PDF Editor save, pdf_bulk = a Bulk Edit run or check).
-export const areas = {search: ['search', 'preview', 'export'], pdf: ['pdf_edit', 'pdf_bulk']};
+export const codes = 'PERMISSION_DENIED FILE_MISSING DOCUMENT_ENCRYPTED DOCUMENT_CORRUPT UNSUPPORTED_FORMAT ENCODING_ERROR MEMORY_EXHAUSTED WORKER_CRASH PARSER_FAILURE SEARCH_FAILURE PREVIEW_FAILURE EXPORT_FAILURE INTERRUPTED SEMANTIC_NOT_INSTALLED SEMANTIC_TIMEOUT SEMANTIC_WORKER_FAILED INVALID_INPUT EDIT_FAILURE SAVE_FAILURE FONT_MISSING CONVERT_FAILURE FILE_TOO_LARGE'.split(' ');
+export const kinds = ['search', 'preview', 'export', 'pdf_edit', 'pdf_bulk', 'pdf_cad'];
+// Search (search, preview, export), PDF editing (pdf_edit = one PDF Editor save, pdf_bulk = a Bulk Edit run or check)
+// and PDF to CAD (pdf_cad = one conversion run of PDFs and pictures to DXF files).
+export const areas = {search: ['search', 'preview', 'export'], pdf: ['pdf_edit', 'pdf_bulk'], cad: ['pdf_cad']};
 export const editTypes = 'addText addImage addShape whiteout highlight underline strike editText moveItem resizeItem restyleItem deleteItem rotatePages deletePages addPages reorderPages'.split(' ');
 export const ruleTypes = 'find replace format move delete'.split(' ');
 export const stepTypes = 'text pageNumbers watermark stamp rotate deletePages metadata'.split(' ');
+// PDF to CAD settings, as fixed names only (never the output folder or the scale number).
+export const cadColours = 'smart black white pdf'.split(' ');
+export const cadScales = 'paper drawing factor'.split(' ');
+export const cadOptions = 'readScans plottedLettering notesAsParagraphs dimensionObjects symbolBlocks smallFiles readPen'.split(' ');
 export const modes = ['standard', 'fuzzy', 'semantic'];
 export const semanticBackends = ['onnx', 'onnx-int8', 'torch', 'other'];
 export const outcomes = ['success', 'partial_failure', 'failed', 'cancelled', 'interrupted'];
-export const stages = 'discovery metadata prefilter extraction matching worker search preview export edit save'.split(' ');
+export const stages = 'discovery metadata prefilter extraction matching worker search preview export edit save convert'.split(' ');
 const number = z.number().finite().nonnegative().max(1e12);
 const count = number.int().max(1e9);
 const version = z.string().regex(/^[0-9][0-9A-Za-z.+-]{0,39}$/);
@@ -31,6 +36,9 @@ const metrics = z.strictObject({
   pagesIn: count.optional(), pagesOut: count.optional(), pagesChanged: count.optional(), matches: count.optional(),
   itemsAdded: count.optional(), itemsChanged: count.optional(), overlaps: count.optional(), itemsFitted: count.optional(),
   itemsSkipped: count.optional(), filesChanged: count.optional(), filesWritten: count.optional(),
+  // PDF to CAD: files and pages converted, scanned pages read, what the DXF files hold. Numbers only.
+  filesPartial: count.optional(), imageFiles: count.optional(), pagesFailed: count.optional(), pagesScanned: count.optional(),
+  textsOut: count.optional(), shapesOut: count.optional(), unsureWords: count.optional(),
 });
 export const eventSchema = z.strictObject({
   eventId: z.uuid(), schemaVersion: z.literal(1), kind: z.enum(kinds), searchId: z.uuid().optional(),
@@ -51,6 +59,8 @@ export const eventSchema = z.strictObject({
     ruleTypes: z.array(z.enum(ruleTypes)).max(16).optional(), stepTypes: z.array(z.enum(stepTypes)).max(16).optional(),
     ruleCount: count.max(1000).optional(), stepCount: count.max(1000).optional(), overlap: z.enum(['skip','fit','keep']).optional(),
     usedPattern: z.boolean().optional(), keepFolders: z.boolean().optional(), skipUnchanged: z.boolean().optional(),
+    outputMode: z.enum(['beside','folder']).optional(), colours: z.enum(cadColours).optional(), cadScale: z.enum(cadScales).optional(),
+    cadOptions: z.array(z.enum(cadOptions)).max(16).optional(),
   }), metrics,
   formats: z.array(z.strictObject({format:z.enum(formats), processed:count, failed:count, matched:count, passages:count, processingMs:number.optional()})).max(64),
   errors: z.array(z.strictObject({
@@ -66,9 +76,9 @@ export const batchSchema = z.strictObject({events:z.array(eventSchema).min(1).ma
 // Query strings never become arbitrary MongoDB objects/regular expressions.
 const flag = z.enum(['true', 'false']).transform(value => value === 'true');
 const amount = z.coerce.number().finite().nonnegative().max(1e12);
-export const sorts = ['newest', 'oldest', 'slowest', 'fastest', 'most_files', 'most_failures', 'most_results', 'most_changes'];
+export const sorts = ['newest', 'oldest', 'slowest', 'fastest', 'most_files', 'most_failures', 'most_results', 'most_changes', 'most_pages'];
 export const filterSchema = z.strictObject({
-  area:z.enum(['search','pdf']).optional(), kind:z.enum(kinds).optional(), status:z.enum(outcomes).optional(),
+  area:z.enum(['search','pdf','cad']).optional(), kind:z.enum(kinds).optional(), status:z.enum(outcomes).optional(),
   mode:z.enum(modes).optional(), scope:z.enum(['name','content']).optional(),
   format:z.enum(formats).optional(), code:z.enum(codes).optional(),
   stage:z.enum(stages).optional(), exception:z.enum(exceptions).optional(),
@@ -82,6 +92,8 @@ export const filterSchema = z.strictObject({
   semanticBackend:z.enum(semanticBackends).optional(), semanticDevice:z.enum(['cpu','gpu']).optional(), semanticFallback:flag.optional(),
   bulkRun:z.enum(['run','scan']).optional(), editType:z.enum(editTypes).optional(), ruleType:z.enum(ruleTypes).optional(),
   stepType:z.enum(stepTypes).optional(), overlap:z.enum(['skip','fit','keep']).optional(), usedPattern:flag.optional(), hasChanges:flag.optional(),
+  outputMode:z.enum(['beside','folder']).optional(), colours:z.enum(cadColours).optional(), cadScale:z.enum(cadScales).optional(),
+  cadOption:z.enum(cadOptions).optional(), hasScans:flag.optional(),
   warmStart:flag.optional(), hasErrors:flag.optional(), hasMatches:flag.optional(), usedCache:flag.optional(),
   minDurationMs:amount.optional(), maxDurationMs:amount.optional(), minFiles:amount.optional(), maxFiles:amount.optional(),
   minKeywords:amount.optional(), maxKeywords:amount.optional(),

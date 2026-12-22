@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 const adminLogSchema = new mongoose.Schema({
   eventId:{type:String,required:true}, schemaVersion:{type:Number,required:true},
   actor:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true}, actorRole:{type:String,enum:['user','admin'],required:true},
-  kind:{type:String,enum:['search','preview','export','pdf_edit','pdf_bulk'],required:true}, searchId:String,
+  kind:{type:String,enum:['search','preview','export','pdf_edit','pdf_bulk','pdf_cad'],required:true}, searchId:String,
   status:{type:String,enum:['success','partial_failure','failed','cancelled','interrupted'],required:true},
   startedAt:{type:Date,required:true},finishedAt:{type:Date,required:true},
   environment:{type:mongoose.Schema.Types.Mixed,required:true}, config:{type:mongoose.Schema.Types.Mixed,required:true},

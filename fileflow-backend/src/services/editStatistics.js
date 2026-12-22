@@ -31,3 +31,28 @@ export function editIncrementsFor(events) {
   }
   return increments;
 }
+
+// PDF to CAD conversions: their own section (`cad`), never added to the editing totals above.
+const cadSums = ['filesProcessed', 'filesFailed', 'filesPartial', 'filesWritten', 'imageFiles', 'pagesIn', 'pagesOut',
+  'pagesFailed', 'pagesScanned', 'textsOut', 'shapesOut', 'unsureWords'];
+
+export const isCadEvent = event => event.kind === 'pdf_cad';
+
+export function cadIncrementsFor(events) {
+  const increments = {};
+  const add = (key, value) => { if (value) increments[key] = (increments[key] || 0) + value; };
+  for (const event of events) {
+    add('cad.runs', 1);
+    add(`cad.statuses.${event.status}`, 1);
+    if (['failed', 'partial_failure'].includes(event.status)) add('cad.failures', 1);
+    for (const field of cadSums) add(`cad.${field}`, event.metrics[field] || 0);
+    if (event.status !== 'interrupted') {
+      add('cad.durationMs', event.metrics.durationMs);
+      add('cad.timed', 1);
+    }
+    if (event.config.colours) add(`cad.colours.${event.config.colours}`, 1);
+    if (event.config.cadScale) add(`cad.scales.${event.config.cadScale}`, 1);
+    for (const option of event.config.cadOptions || []) add(`cad.options.${option}`, 1);
+  }
+  return increments;
+}
